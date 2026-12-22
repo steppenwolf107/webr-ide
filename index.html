@@ -213,10 +213,32 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 .body,#slist,.CodeMirror-vscrollbar,.CodeMirror-hints{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #out .err{border-left:2px solid var(--err);padding-left:.5rem;margin-left:-.625rem}
 @media(max-width:700px),(max-width:1100px) and (orientation:portrait){header h1{display:none}}
+/* Phone toolbar: run controls while R is idle, status and Stop while it works (.slow), the rest in the menu */
+#menuBtn{display:none}
+.compact header{flex-wrap:nowrap;gap:.5rem;padding:.375rem .5rem;margin-bottom:.375rem}
+.compact header h1,.compact header>.sp,.compact header>#stop,.compact header>#status{display:none}
+.compact #run,.compact #runAll{flex:1 1 0;max-width:12rem}
+.compact header.slow #run,.compact header.slow #runAll{display:none}
+.compact header.slow #stop{display:inline-flex;flex:none;order:1}
+.compact header.slow #status{display:flex;flex:1;margin:0 0 0 .25rem;white-space:nowrap;overflow:hidden}.compact #status::before{flex:none}
+.compact #menuBtn{display:inline-flex;flex:none;width:var(--h);padding:0;margin-left:auto;order:2}.compact #menuBtn svg{width:1.125rem;height:1.125rem}
+#menuBtn[aria-expanded=true]{background:var(--soft);border-color:var(--acc)}
+#menu{position:absolute;right:.5rem;top:calc(100% + .25rem);z-index:20;width:min(21rem,calc(100% - 1rem));max-height:calc(var(--vh,100vh) - 5rem);overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0005}
+#menu>div{display:flex;gap:.5rem;padding:.625rem}#menu>div+div{border-top:1px solid var(--line)}
+#menu>div>button{flex:1 1 0}#menu button.flat:not([aria-pressed=true]){border-color:var(--line)}
+#menu>div:nth-child(2){flex-direction:column}#menu label{justify-content:space-between}#menu label span{display:inline;flex:none}#menu select{flex:0 1 12rem}
+#menu .zoom button{flex:1}
+#menu #keysHelp::after{content:"Shortcuts"}#menu #keysHelp span{display:none}
+.compact .tabs{scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}
+@media(max-width:700px){
+ #mnav{gap:0;margin:0 .5rem .375rem;padding:0;background:var(--pane);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+ #mnav button{border:0;border-radius:0;background:none;color:var(--dim)}#mnav button+button{border-left:1px solid var(--line)}
+ #mnav button[aria-pressed=true]{background:var(--soft);color:var(--acc);font-weight:600}
+}
 </style>
 </head>
 <body data-m="code">
-<header>
+<header class="slow">
   <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1c5fb0"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366Z" fill="#8fc0fa"/><path d="M92 166l92 90-92 90" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>R IDE</h1>
   <button id="run" class="pri" disabled title="Run current statement or selection (Ctrl+Enter)"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Run line</button>
   <button id="runAll" disabled title="Run the whole script (Ctrl+Shift+Enter)"><svg viewBox="0 0 12 12"><path d="M0 1l6 5-6 5zM6 1l6 5-6 5z"/></svg>Run all</button>
@@ -224,11 +246,13 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
   <button id="restart" title="Start a fresh R session">Restart R</button>
   <span id="status" role="status" data-s="load">Loading R…</span>
   <span class="sp"></span>
-  <button id="keysHelp" title="Keyboard shortcuts (or hold Ctrl)" aria-label="Keyboard shortcuts">?</button>
+  <button id="keysHelp" title="Keyboard shortcuts (or hold Ctrl)" aria-label="Keyboard shortcuts"><span>?</span></button>
   <span class="zoom" role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" title="Reset zoom"></button><button id="zIn" aria-label="Zoom in">+</button></span>
   <label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
   <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <button id="menuBtn" aria-label="More" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 12 12"><circle cx="6" cy="1.6" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="6" cy="10.4" r="1.3"/></svg></button>
   <div id="load" aria-hidden="true"></div>
+  <div id="menu" role="group" aria-label="More" hidden><div></div><div></div><div></div></div>
 </header>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
@@ -267,6 +291,19 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 <div id="cheat" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden><div></div></div>
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd" hidden><input type="file" id="fUp" multiple hidden>
+<script>
+// Phone: one row of run controls, everything else in the menu. Runs before the libraries load, so the layout does not jump.
+{const g=i=>document.getElementById(i),q=matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)'),m=g('menu'),b=g('menuBtn'),lab=i=>g(i).parentNode,
+  groups=[[g('open'),g('save'),g('wrap')],[document.querySelector('.zoom'),lab('scheme'),lab('theme')],[g('restart'),g('keysHelp')]],
+  home=new Map(groups.flat().map(n=>{const c=document.createComment('');n.before(c);return[n,c]})),
+  open=on=>{m.hidden=!on;b.setAttribute('aria-expanded',on)},
+  lay=()=>{document.body.classList.toggle('compact',q.matches);open(false);groups.forEach((l,i)=>l.forEach(n=>q.matches?m.children[i].append(n):home.get(n).after(n)))};
+ lay();q.addEventListener('change',lay);
+ b.onclick=()=>open(m.hidden);
+ m.addEventListener('click',e=>{if(e.target.closest('#open,#save,#restart,#keysHelp'))open(false)});
+ addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))open(false)},true);
+ addEventListener('keydown',e=>{if(e.key=='Escape'&&!m.hidden){e.preventDefault();e.stopImmediatePropagation();open(false);b.focus()}},true)}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js" integrity="sha384-YbR2n4zUtdAz2YuqQsJFpjrgTl5SPEm0NG+y8/y3R63tAWTA3O7TOyIWyYYcqUqU" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/r/r.js" integrity="sha384-7qo8ux8UCvkArfgLZW2nORbAfdvv341VLCBVsZJ/ceB2C+WoqSGonnNN9VfuNi54" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/edit/matchbrackets.js" integrity="sha384-BR0XTjTC3KMLHwZITuYVfySwKtsCtaKjnWj5Rk0rSQRWxnq1kO82+K8EKFmw/sW5" crossorigin="anonymous"></script>
@@ -595,7 +632,10 @@ const sab=self.crossOriginIsolated;
 const status=(s,t)=>{$('status').dataset.s=s;$('status').textContent=t};
 // Values go in as R variables, never pasted into code.
 const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
-function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').classList.toggle('wait',!ready||(b&&rawPrompt==null));markSec();$('load').hidden=!b||rawPrompt!=null;if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready');clearInterval(clock);if(b){since=Date.now();clock=setInterval(tick,1000)}else setTimeout(next)}
+// Phone toolbar: a quick line does not swap the buttons, a longer run shows status and Stop
+let slowOn=0,slowOff=0;
+function slow(b){const h=$('stop').parentNode;clearTimeout(slowOff);if(b&&!ready)h.classList.add('slow');else if(b)slowOn||=setTimeout(()=>h.classList.add('slow'),400);else slowOff=setTimeout(()=>{clearTimeout(slowOn);slowOn=0;h.classList.remove('slow')},120)}
+function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').classList.toggle('wait',!ready||(b&&rawPrompt==null));markSec();$('load').hidden=!b||rawPrompt!=null;if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready');slow(b);clearInterval(clock);if(b){since=Date.now();clock=setInterval(tick,1000)}else setTimeout(next)}
 let clock,since=0;
 function tick(){if(!ready||tidying||!busy||rawPrompt!=null)return;const t=Math.floor((Date.now()-since)/1000);status('busy','Running…'+(t>1?` ${t} s`:'')+(ahead.length?`, ${ahead.length} waiting`:''))}
 let tidying=false;

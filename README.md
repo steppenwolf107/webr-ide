@@ -16,7 +16,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 - **Sections**: press Sections to list them. Write a comment that ends in four dashes, `# Load data ----`, to start one, and `## Clean ----` for a subsection. Drag a section, or use the arrows, to move it with its subsections. Ctrl+Z undoes the move.
 - **Colours**: seven code colour schemes. The appearance follows the system's light or dark setting unless you choose one.
 - **Screens**: very wide windows (4K) show the plot beside the other tabs and use larger text. An upright iPad stacks code, console and plot. Touch devices get larger targets and a row of R symbols above the on-screen keyboard. The − and + buttons change the zoom.
-- **tidyverse**: the nine core packages load when R starts. Press Skip to stop that once, or switch it off under Packages. `library(tidyverse)` attaches the same nine, `webr::install("tidyverse")` fetches the full bundle.
+- **Packages at start**: ggplot2, dplyr, tibble and tidyr. Press Skip to stop that once, or switch it off under Packages. The list is `e$core` in `index.html`. `library(tidyverse)` attaches all nine core packages and downloads the missing ones first, `webr::install("tidyverse")` fetches the full bundle. Any other package is installed on the first `library()` call.
 - **Console**: a real R session with history, multi-line input and the same suggestions.
 - **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
 - **Other tabs**: environment, files (upload, download, import), packages, data viewer, R help.

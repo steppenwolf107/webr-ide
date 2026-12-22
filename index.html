@@ -243,7 +243,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
       <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
-      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="tidyAuto" style="flex:none;width:1.15rem;min-height:0;height:1.15rem">Load tidyverse when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
+      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="tidyAuto" style="flex:none;width:1.15rem;min-height:0;height:1.15rem">Load ggplot2, dplyr, tibble and tidyr when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
       <div class="body" id="data" hidden><div class="empty">Click a data frame under Environment, or run View(x)</div></div>
       <div class="body" id="helpT" hidden><form class="row" id="hform"><input id="hname" aria-label="Help topic" placeholder="lm"><button>Show help</button></form><div id="help"></div></div>
     </section>
@@ -508,7 +508,9 @@ e$complete <- function(line) {
   n <- c(par, cols, x[o]); k <- c(rep("param", length(par)), rep("col", length(cols)), k[o])
   paste0(tok, e$FS, fun, "\x1d", paste(n, k, sep = e$FS, collapse = e$RS))
 }
-e$core <- c("dplyr", "readr", "forcats", "stringr", "ggplot2", "tibble", "lubridate", "tidyr", "purrr")
+# Loaded at start. Change this list to load other packages.
+e$core <- c("ggplot2", "dplyr", "tibble", "tidyr")
+e$tidyverse <- c("dplyr", "readr", "forcats", "stringr", "ggplot2", "tibble", "lubridate", "tidyr", "purrr")
 e$tidy_list <- function() {
   e$info <- suppressWarnings(utils::available.packages(contriburl = sprintf("%s/bin/emscripten/contrib/%s", sub("/$", "", getOption("webr_pkg_repos")[1]), sub("[.][^.]+$", "", as.character(getRversion())))))
   if (!all(e$core %in% rownames(e$info))) return("")
@@ -517,9 +519,9 @@ e$tidy_list <- function() {
   paste(d[!d %in% .packages(TRUE)], collapse = e$RS)
 }
 e$tidy_get <- function(p) { suppressWarnings(suppressMessages(webr::install(p, info = e$info, quiet = TRUE))); if (length(find.package(p, quiet = TRUE))) "ok" else "" }
-e$tidy_on <- function() {
-  for (p in e$core) suppressWarnings(suppressPackageStartupMessages(base::library(p, character.only = TRUE, warn.conflicts = FALSE)))
-  paste(paste(e$core, vapply(e$core, function(p) as.character(utils::packageVersion(p)), "")), collapse = ", ")
+e$tidy_on <- function(pkgs = e$core) {
+  for (p in pkgs) suppressWarnings(suppressPackageStartupMessages(base::library(p, character.only = TRUE, warn.conflicts = FALSE)))
+  paste(paste(pkgs, vapply(pkgs, function(p) as.character(utils::packageVersion(p)), "")), collapse = ", ")
 }
 e$width <- function(n) { options(width = n); "" }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
@@ -537,14 +539,16 @@ options(cli.num_colors = 256L, cli.hyperlink = FALSE, cli.dynamic = FALSE, devic
 try(webr::shim_install(), silent = TRUE)
 a <- attach(NULL, name = "tools:ide")
 assign(".ide", e, a)
-# library(tidyverse) attaches the core packages. The full bundle has dozens more, which would all be downloaded.
+# library(tidyverse) attaches its nine core packages. The full bundle has dozens more, which would all be downloaded.
 # Packages that are missing are installed on first use.
 assign("library", function(package, help, ..., character.only = FALSE) {
   if (missing(package)) { cl <- match.call(); cl[[1]] <- base::library; return(eval(cl, parent.frame())) }
   p <- if (character.only) package else as.character(substitute(package))
   if (!length(find.package(p, quiet = TRUE))) {
-    if (p == "tidyverse" && all(e$core %in% .packages(TRUE))) {
-      e$tidy_on()
+    if (p == "tidyverse") {
+      need <- setdiff(e$tidyverse, .packages(TRUE))
+      if (length(need)) webr::install(need)
+      e$tidy_on(e$tidyverse)
       message("tidyverse core packages attached. For the rest: webr::install(\"tidyverse\")")
       return(invisible(.packages()))
     }
@@ -564,12 +568,12 @@ function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready|
 let tidying=false;
 async function tidyverse(my){
   tidying=true;$('stop').lastChild.textContent='Skip';
-  try{status('busy','Loading tidyverse…');const l=(await call('.ide$tidy_list()')).split(RS);
+  try{status('busy','Loading packages…');const l=(await call('.ide$tidy_list()')).split(RS);
     if(!l[0]&&!(await call('paste(all(.ide$core %in% .packages(TRUE)))')).includes('TRUE'))throw Error('the package server cannot be reached');
-    for(let i=0;i<l.length;i++){if(my!=gen)return;if(!tidying){print('tidyverse skipped. Load it later with the button under Packages.','note');return}
-      if(!l[i])continue;status('busy',`Loading tidyverse ${i+1} / ${l.length}`);if(!await call('.ide$tidy_get(p)',{p:l[i]}))throw Error(l[i]+' could not be installed')}
-    if(my!=gen)return;const v=await call('.ide$tidy_on()');print('tidyverse loaded: '+v+'.\nfilter() and lag() are now the dplyr versions, use stats::filter() and stats::lag() for the others.','note');
-  }catch(e){if(my==gen)print('tidyverse was not loaded: '+(e?.message||e)+'. R works without it, and you can try again under Packages.','err')}
+    for(let i=0;i<l.length;i++){if(my!=gen)return;if(!tidying){print('Packages skipped. Load them later with the button under Packages.','note');return}
+      if(!l[i])continue;status('busy',`Loading packages ${i+1} / ${l.length}`);if(!await call('.ide$tidy_get(p)',{p:l[i]}))throw Error(l[i]+' could not be installed')}
+    if(my!=gen)return;const v=await call('.ide$tidy_on()');print('Loaded: '+v+'.\nfilter() and lag() are now the dplyr versions, use stats::filter() and stats::lag() for the others.','note');
+  }catch(e){if(my==gen)print('ggplot2, dplyr, tibble and tidyr were not loaded: '+(e?.message||e)+'. R works without them, and you can try again under Packages.','err')}
   finally{if(my==gen){tidying=false;$('stop').lastChild.textContent='Stop';toEnd()}}
 }
 async function start(){

@@ -6,7 +6,7 @@ An R IDE in a single HTML file. R 4.6 runs in the browser through [webR](https:/
 
 Open `index.html`, or run `python3 serve.py` and go to <http://localhost:8000>. The second way also lets you interrupt running code and use `readline()`.
 
-On an iPad, open the page from a web address. The Files app only previews a local HTML file and does not run it. In Safari, Share > Add to Home Screen gives it the full screen.
+On an iPad, open the page from a web address. The Files app only previews a local HTML file and does not run it. Put `apple-touch-icon.png` in the same folder, then use Share > Add to Home Screen in Safari to get the full screen and the icon.
 
 An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`repo.r-wasm.org`) and the editor (`cdn.jsdelivr.net`).
 

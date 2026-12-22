@@ -10,16 +10,18 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 
 ## What it does
 
-- **Code**: several scripts, R highlighting, completion, search, open and save `.R` files. Scripts are kept in the browser's local storage.
-- **Console**: a real R session with history, multi-line input and completion.
-- **Plot**: history of the last 40 plots, redraw on resize, PNG export.
-- **Workspace**: environment, files (upload, download, import), packages, data viewer, R help.
+- **Code**: several scripts, R highlighting, suggestions while you type, search, open and save `.R` files. Scripts are kept in the browser's local storage.
+- **Console**: a real R session with history, multi-line input and the same suggestions.
+- **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
+- **Other tabs**: environment, files (upload, download, import), packages, data viewer, R help.
 
 | Key | Action |
 | --- | --- |
 | Ctrl+Enter | Run the current statement or selection |
 | Ctrl+Shift+Enter | Run the whole script |
-| Tab, Ctrl+Space | Complete |
+| Tab | Accept the suggestion, or ask for one |
+| Up, Down | Choose a suggestion |
+| Ctrl+Space | Show suggestions |
 | Alt+- / Ctrl+Shift+M | Insert `<-` / `\|>` |
 | Ctrl+/ | Toggle comment |
 | Ctrl+F | Search in the script |

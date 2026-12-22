@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/hint/show-hint.css" integrity="sha384-kRjsHewXHC/tDWR5ARIYrr4L9IxbrrwQK6SDeJhyeC1zxtq7P9RYvyBp/H8lah6U" crossorigin="anonymous">
 <style>
 :root{color-scheme:light;--bg:#e9ebee;--pane:#fff;--bar:#f5f6f8;--line:#d5d9df;--ink:#1c2127;--dim:#5d6773;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
- --kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#6b7580;--fn:#1c5fb0;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;--x:56%;--y1:58%;--y2:58%}
+ --kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#6b7580;--fn:#1c5fb0;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;--x:54%;--y:46%}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1114;--pane:#181b1f;--bar:#20242a;--line:#323840;--ink:#e3e7ec;--dim:#98a3b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--kw:#d9a1e6;--str:#9ad3a5;--num:#f0b27a;--com:#8a95a2;--fn:#8fc0fa}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -31,7 +31,7 @@ main{flex:1;min-height:0;display:flex;padding:0 8px 8px}
 .col{display:flex;flex-direction:column;min-height:0}
 #left{flex:0 0 var(--x)}#right{flex:1}
 .pane{background:var(--pane);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
-#pCode{flex:0 0 var(--y1)}#pPlot{flex:0 0 var(--y2)}
+#pCon{flex:0 0 var(--y)}
 .bar{display:flex;align-items:center;gap:4px;background:var(--bar);border-bottom:1px solid var(--line);padding:4px 6px;min-height:39px;flex:none}
 .bar b{font-weight:600;padding:0 6px}.bar .sp{flex:1}
 .sv{flex:0 0 8px;cursor:col-resize;touch-action:none}.sh{flex:0 0 8px;cursor:row-resize;touch-action:none}
@@ -58,7 +58,12 @@ div.CodeMirror span.CodeMirror-matchingbracket{color:var(--ink);background:var(-
 #out .in{color:var(--fn)}#out .err{color:var(--err)}#out .note{color:var(--dim)}
 #out button{font:13px system-ui,sans-serif;padding:2px 8px;margin:2px 0}
 #cin{display:flex;gap:8px}#prompt{color:var(--fn);white-space:pre}
-#inp{flex:1;border:0;outline:0;background:none;padding:0;font:inherit;resize:none;overflow:hidden;color:inherit;height:1.5em}
+#inp{flex:1}
+#inp .CodeMirror{height:auto;background:none;font:inherit}#inp .CodeMirror-lines,#inp pre.CodeMirror-line{padding:0}
+.CodeMirror-hints{max-height:15em;min-width:230px;border-radius:6px;box-shadow:0 4px 14px #0003}
+.CodeMirror-hint{display:flex;gap:18px;justify-content:space-between;max-width:none;padding:1px 18px 1px 8px}
+.CodeMirror-hint small{color:var(--dim);font:12px/1.7 system-ui,sans-serif}.CodeMirror-hint-active small{color:inherit}
+#plotT{display:flex;flex-direction:column;overflow:hidden}#pbar{padding:3px 8px;border-bottom:1px solid var(--line)}#pbar .sp{flex:1}
 #plot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;background:var(--pane)}
 #plot canvas{max-width:100%;max-height:100%;background:#fff}
 .empty{color:var(--dim);padding:16px;text-align:center}
@@ -78,8 +83,8 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
  #mnav button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
  header h1,.sv,.sh{display:none}main,.col{display:contents}
  .pane{display:none;margin:0 8px 8px;flex:1 1 0!important}
- body[data-m=code] #pCode,body[data-m=con] #pCon,body[data-m=plot] #pPlot,body[data-m=more] #pMore{display:flex}
- .CodeMirror,#pCon,#inp{font-size:16px}
+ body[data-m=code] #pCode,body[data-m=con] #pCon,body[data-m=more] #pMore{display:flex}
+ .CodeMirror,#pCon{font-size:16px}
 }
 </style>
 </head>
@@ -94,7 +99,7 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
   <span id="status" role="status" data-s="load">Loading R…</span>
   <button id="theme" class="flat">Dark</button>
 </header>
-<nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="plot">Plot</button><button data-v="more">More</button></nav>
+<nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
   <div class="col" id="left">
     <section class="pane" id="pCode" aria-label="Code">
@@ -102,25 +107,22 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
         <button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
       <div id="editor"></div>
     </section>
-    <div class="sh" data-split="y1"></div>
-    <section class="pane" id="pCon" aria-label="Console">
-      <div class="bar"><b>Console</b><span class="sp"></span><button class="flat" id="clear" title="Ctrl+L">Clear</button></div>
-      <div class="body" id="con"><div id="out"></div>
-        <div id="cin"><span id="prompt">&gt;</span><textarea id="inp" rows="1" aria-label="R console input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" disabled></textarea></div></div>
-    </section>
   </div>
   <div class="sv" data-split="x"></div>
   <div class="col" id="right">
-    <section class="pane" id="pPlot" aria-label="Plot">
-      <div class="bar"><b>Plot</b><button class="flat" id="prev" aria-label="Previous plot" disabled>←</button><span id="pn"></span><button class="flat" id="next" aria-label="Next plot" disabled>→</button><span class="sp"></span>
-        <button class="flat" id="png" disabled>Save PNG</button><button class="flat" id="delPlot" disabled>Remove</button></div>
-      <div id="plot"><div class="empty">Plots appear here</div></div>
+    <section class="pane" id="pCon" aria-label="Console">
+      <div class="bar"><b>Console</b><span class="sp"></span><button class="flat" id="clear" title="Ctrl+L">Clear</button></div>
+      <div class="body" id="con"><div id="out"></div>
+        <div id="cin"><span id="prompt">&gt;</span><div id="inp"></div></div></div>
     </section>
-    <div class="sh" data-split="y2"></div>
+    <div class="sh" data-split="y"></div>
     <section class="pane" id="pMore" aria-label="Workspace">
       <div class="bar"><div class="tabs" id="tools" role="tablist">
-        <button class="tab" role="tab" data-t="env">Environment</button><button class="tab" role="tab" data-t="files">Files</button><button class="tab" role="tab" data-t="pkgs">Packages</button><button class="tab" role="tab" data-t="data">Data</button><button class="tab" role="tab" data-t="helpT">Help</button></div></div>
-      <div class="body" id="env"></div>
+        <button class="tab" role="tab" data-t="plotT">Plot</button><button class="tab" role="tab" data-t="env">Environment</button><button class="tab" role="tab" data-t="files">Files</button><button class="tab" role="tab" data-t="pkgs">Packages</button><button class="tab" role="tab" data-t="data">Data</button><button class="tab" role="tab" data-t="helpT">Help</button></div></div>
+      <div class="body" id="plotT">
+        <div class="row" id="pbar" hidden><button class="flat" id="prev" aria-label="Previous plot">←</button><span id="pn"></span><button class="flat" id="next" aria-label="Next plot">→</button><span class="sp"></span><button class="flat" id="png">Save PNG</button><button class="flat" id="delPlot">Remove</button></div>
+        <div id="plot"><div class="empty">Plots appear here</div></div></div>
+      <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
       <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div id="plist"></div></div>
       <div class="body" id="data" hidden><div class="empty">Click a data frame under Environment, or run View(x)</div></div>
@@ -160,7 +162,7 @@ for(const s of document.querySelectorAll('[data-split]')){
   s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);s.onpointermove=m=>{const r=s.parentNode.getBoundingClientRect(),f=k=='x'?(m.clientX-r.left)/r.width:(m.clientY-r.top)/r.height,v=(Math.min(.85,Math.max(.15,f))*100).toFixed(1)+'%';document.documentElement.style.setProperty('--'+k,v);store.set('split.'+k,v);cm.refresh()}};
   s.onpointerup=s.onpointercancel=()=>{s.onpointermove=null};
 }
-const tool=t=>{for(const b of $('tools').children){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}if(t=='pkgs')listPkgs()};
+const tool=t=>{for(const b of $('tools').children){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}if(t=='pkgs')listPkgs();if(t=='plotT')drawPlot()};
 $('tools').onclick=e=>e.target.dataset.t&&tool(e.target.dataset.t);
 
 /* ---------- scripts and editor ---------- */
@@ -184,8 +186,8 @@ if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
 cm=CodeMirror($('editor'),{mode:'r',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
   extraKeys:{'Ctrl-Enter':()=>runLine(),'Cmd-Enter':()=>runLine(),'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
    'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> '),
-   'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c),
-   Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:]$/.test(c.getLine(p.line).slice(0,p.ch))&&ready?hint(c):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
+   'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
+   Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
 const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'r'));return docs.get(s)};
 const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();store.set('scripts',S)};
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);
@@ -207,8 +209,8 @@ function flush(){cancelAnimationFrame(raf);raf=0;const o=$('out'),c=$('con'),sti
   while(o.childElementCount>MAX)o.firstChild.remove();if(stick)c.scrollTop=c.scrollHeight}
 const toEnd=()=>{flush();$('con').scrollTop=1e9};
 const clearCon=()=>{flush();$('out').replaceChildren()};
-$('clear').onclick=()=>{clearCon();$('inp').focus()};
-$('con').onclick=()=>{if(!String(getSelection()))$('inp').focus({preventScroll:true})};
+$('clear').onclick=()=>{clearCon();con.focus()};
+$('con').onclick=e=>{if(!String(getSelection())&&!$('inp').contains(e.target))con.focus()};
 
 /* ---------- R session ---------- */
 const SETUP=String.raw`local({
@@ -249,9 +251,37 @@ e$state <- function() {
   paste(paste(v, collapse = e$RS), getwd(), paste(fl, collapse = e$RS), h, sep = "\x1d")
 }
 e$pkgs <- function() { l <- .packages(TRUE); paste(vapply(sort(unique(l)), function(p) e$row(p, as.character(utils::packageVersion(p)), if (p %in% .packages()) "loaded" else ""), ""), collapse = e$RS) }
-e$complete <- function(line, pos) {
-  utils:::.assignLinebuffer(line); utils:::.assignEnd(pos); utils:::.guessTokenFromLine(); utils:::.completeToken()
-  paste(c(utils:::.CompletionEnv$token, utils::head(utils:::.retrieveCompletions(), 200)), collapse = e$RS)
+e$complete <- function(line) {
+  utils:::.assignLinebuffer(line); utils:::.assignEnd(nchar(line, "bytes")); utils:::.guessTokenFromLine(); utils:::.completeToken()
+  C <- utils:::.CompletionEnv; tok <- C$token; x <- unique(utils:::.retrieveCompletions()); x <- x[nzchar(x)]
+  fun <- if (is.character(C$fguess) && length(C$fguess)) C$fguess[1] else ""
+  isp <- grepl("=$", x); par <- x[isp]; x <- x[!isp & !grepl("<-$", x)]
+  if (length(par) && nzchar(fun)) {
+    get1 <- function(n) tryCatch(names(formals(args(get(n, mode = "function")))), error = function(err) NULL)
+    main <- unique(c(get1(fun), get1(paste0(fun, ".default"))))
+    par <- par[order(match(sub("=$", "", par), main, nomatch = 1000L))]
+  }
+  if (!grepl("[$@]", tok)) x <- x[order(!startsWith(x, tok), nchar(x), x)]
+  x <- utils::head(x, 120)
+  kind <- function(n) {
+    if (grepl("::$", n)) return("pkg")
+    if (grepl("^[^$@]+[$@]", n)) return("col")
+    if (grepl(":::?", n)) { q <- strsplit(n, ":::?")[[1]]; return(if (tryCatch(is.function(getExportedValue(q[1], q[2])), error = function(err) FALSE)) "fn" else "obj") }
+    if (n %in% c("if", "else", "for", "while", "repeat", "function", "in", "next", "break", "TRUE", "FALSE", "NULL", "NA", "Inf", "NaN")) return("other")
+    g <- exists(n, globalenv(), inherits = FALSE)
+    if (exists(n, globalenv(), mode = "function")) "fn" else if (g) "var" else if (exists(n, globalenv())) "obj" else "other"
+  }
+  cols <- character()
+  if (!grepl("[$@:]", tok)) {
+    m <- regmatches(line, gregexpr("data[[:space:]]*=[[:space:]]*[A-Za-z.][A-Za-z0-9._]*|[A-Za-z.][A-Za-z0-9._]*[[:space:]]*([|]>|%>%)|(ggplot|with|subset|within|transform)[(][[:space:]]*[A-Za-z.][A-Za-z0-9._]*", line))[[1]]
+    for (d in unique(gsub("^data[[:space:]]*=[[:space:]]*|[[:space:]]*([|]>|%>%)$|^[a-z]+[(][[:space:]]*", "", m)))
+      if (exists(d, globalenv())) { v <- get(d, globalenv()); if (is.data.frame(v)) cols <- c(cols, names(v)) }
+    cols <- unique(cols[startsWith(cols, tok) & make.names(cols) == cols])
+  }
+  k <- vapply(x, kind, ""); keep <- !(x %in% cols); x <- x[keep]; k <- k[keep]
+  o <- order(match(k, c("var", "col", "fn", "obj", "pkg", "other")) > 1)
+  n <- c(par, cols, x[o]); k <- c(rep("param", length(par)), rep("col", length(cols)), k[o])
+  paste0(tok, e$FS, fun, "\x1d", paste(n, k, sep = e$FS, collapse = e$RS))
 }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
 e$resize <- function(w, h) {
@@ -276,7 +306,7 @@ const sab=self.crossOriginIsolated;
 const status=(s,t)=>{$('status').dataset.s=s;$('status').textContent=t};
 // Values go in as R variables, never pasted into code.
 const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
-function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('inp').disabled=!ready||(b&&rawPrompt==null);$('cin').style.visibility=$('inp').disabled?'hidden':'';if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
+function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').style.visibility=!ready||(b&&rawPrompt==null)?'hidden':'';if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
 async function start(){
   const my=++gen;ready=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
   try{
@@ -308,7 +338,7 @@ async function onPrompt(p){
   if(queue.length){feed(p);return}
   if(p=='> '){const g=gen;try{await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false)}
   else{rawPrompt=p;setPrompt(p);setBusy(true)}
-  toEnd();if(refocus){$('inp').focus({preventScroll:true})}
+  toEnd();if(refocus)con.focus()
 }
 let refocus=false;
 function feed(p){const l=queue.shift();print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
@@ -341,45 +371,88 @@ $('restart').onclick=()=>{if(!ready||confirm('Restart R? Variables and uploaded 
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
   if(c&&k=='s'){e.preventDefault();saveFile()}
   else if(e.ctrlKey&&k=='l'){e.preventDefault();clearCon()}
-  else if(k=='escape'&&busy&&!document.querySelector('.CodeMirror-hints,.CodeMirror-dialog'))stop()});
+  else if(k=='escape'&&busy&&!e.defaultPrevented&&!document.querySelector('.CodeMirror-hints,.CodeMirror-dialog'))stop()});
 
 /* ---------- console input ---------- */
-const inp=$('inp');let hist=store.get('hist',[]),hi=hist.length;
-const fit=()=>{inp.style.height='auto';inp.style.height=inp.scrollHeight+'px'};inp.oninput=fit;
-const setInp=v=>{inp.value=v;fit();inp.setSelectionRange(v.length,v.length)};
-inp.onkeydown=async e=>{
-  if(e.isComposing)return;
-  if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();const v=inp.value;refocus=true;
-    if(rawPrompt!=null){const p=rawPrompt;rawPrompt=null;setInp('');print(p+v,'in');setBusy(true);webR.writeConsole(v+'\n');return}
-    if(busy)return;
-    if(!v.trim()&&!pend.length){print('>','in');return toEnd()}
-    if(v.trim()){hist=hist.filter(h=>h!=v).concat(v).slice(-300);store.set('hist',hist)}hi=hist.length;
-    setInp('');const lines=[...pend,...v.split('\n')],code=lines.join('\n');
-    const r=await call('.ide$check(code)',{code});
-    if(r=='more'){print((pend.length?'+ ':'> ')+v,'in');pend=lines;setPrompt('+ ');return toEnd()}
-    if(pend.length&&r=='ok'){pend=[];setPrompt('> ');return send(code)}
-    pend=[];setPrompt('> ');
-    if(r=='ok'){if(/^\s*(#.*)?$/.test(code)){print('> '+code,'in');toEnd()}else send(code)}
-    else{print('> '+code,'in');print('Error: '+r.slice(3),'err');toEnd()}
+let hist=store.get('hist',[]),hi=hist.length;
+const con=CodeMirror($('inp'),{mode:'r',theme:'ide',lineWrapping:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,scrollbarStyle:null,
+  extraKeys:{Enter:()=>submit(),'Shift-Enter':'newlineAndIndent',Up:c=>older(c),Down:c=>newer(c),Esc:c=>{if(busy)return CodeMirror.Pass;pend=[];setPrompt('> ');setInp('')},
+   Tab:c=>{if(c.getValue().trim())hint(c,'tab')},'Ctrl-Space':c=>hint(c,'tab'),'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> ')}});
+con.getInputField().setAttribute('aria-label','R console input');
+const setInp=v=>{con.setValue(v);con.setCursor(con.lineCount(),0)};
+con.on('changes',()=>{const c=$('con');if(c.scrollHeight-c.scrollTop-c.clientHeight<80)c.scrollTop=c.scrollHeight});
+const older=c=>{if(c.getCursor().line>0||hi<1)return CodeMirror.Pass;setInp(hist[--hi])};
+const newer=c=>{if(c.getCursor().line<c.lineCount()-1||hi>=hist.length)return CodeMirror.Pass;setInp(hist[++hi]||'')};
+async function submit(){
+  const v=con.getValue();refocus=true;
+  if(rawPrompt!=null){const p=rawPrompt;rawPrompt=null;setInp('');print(p+v,'in');setBusy(true);webR.writeConsole(v+'\n');return}
+  if(busy||!ready)return;
+  if(!v.trim()&&!pend.length){print('>','in');return toEnd()}
+  if(v.trim()){hist=hist.filter(h=>h!=v).concat(v).slice(-300);store.set('hist',hist)}hi=hist.length;
+  setInp('');const lines=[...pend,...v.split('\n')],code=lines.join('\n');
+  const r=await call('.ide$check(code)',{code});
+  if(r=='more'){print((pend.length?'+ ':'> ')+v,'in');pend=lines;setPrompt('+ ');return toEnd()}
+  pend=[];setPrompt('> ');
+  if(r=='ok'){if(/^\s*(#.*)?$/.test(code)){print('> '+code,'in');toEnd()}else send(code)}
+  else{print('> '+code,'in');print('Error: '+r.slice(3),'err');toEnd()}
+}
+
+/* ---------- suggestions ---------- */
+// Text of the open call up to the cursor, on one line and without comments, so arguments are found across lines.
+function context(c){
+  const p=c.getCursor();let b='',d=0;
+  if(c==con&&pend.length)b=pend.join(' ')+' ';
+  for(let l=Math.max(0,p.line-60);l<=p.line;l++){
+    for(const t of c.getLineTokens(l)){if(l==p.line&&t.start>=p.ch)break;if(t.type=='comment')continue;
+      const x=l==p.line?t.string.slice(0,p.ch-t.start):t.string;b+=x;
+      if(t.type!='string')for(const ch of x){if('([{'.includes(ch))d++;else if(')]}'.includes(ch))d--}}
+    if(l<p.line){b+=' ';if(d<=0){b=c==con?b:'';d=0}}
   }
-  else if(e.key=='ArrowUp'&&!inp.value.slice(0,inp.selectionStart).includes('\n')&&hi>0){e.preventDefault();setInp(hist[--hi])}
-  else if(e.key=='ArrowDown'&&!inp.value.slice(inp.selectionStart).includes('\n')&&hi<hist.length){e.preventDefault();setInp(hist[++hi]||'')}
-  else if(e.key=='Escape'&&!busy){pend=[];setPrompt('> ');setInp('')}
-  else if(e.key=='Tab'&&!e.shiftKey&&inp.value&&!busy){e.preventDefault();const pos=inp.selectionStart,line=inp.value;
-    const [tok,...c]=await complete(line,pos);if(!c.length||inp.value!=line)return;
-    let pre=c[0];for(const x of c)while(!x.startsWith(pre))pre=pre.slice(0,-1);
-    if(pre.length>tok.length){inp.value=line.slice(0,pos-tok.length)+pre+line.slice(pos);const n=pos-tok.length+pre.length;inp.setSelectionRange(n,n)}
-    else if(c.length>1){print(c.slice(0,60).join('  ')+(c.length>60?'  …':''),'note');toEnd()}}
-};
-const complete=async(line,pos)=>(await call('.ide$complete(line,pos)',{line,pos})).split(RS);
-function hint(c){if(!ready||busy)return;
-  c.showHint({completeSingle:true,hint:async()=>{const p=c.getCursor(),[tok,...list]=await complete(c.getLine(p.line),p.ch);return{list,from:{line:p.line,ch:p.ch-tok.length},to:p}}})}
+  return b}
+const HOF=/^(.*apply|Map|map\w*|walk\w*|Reduce|Filter|do\.call|match\.fun|aggregate|outer|help|args|body|formals|debug|undebug|example|methods|environment|is\.function|across)$/;
+const LABEL={param:'argument',col:'column',var:'variable',fn:'function',pkg:'package',obj:'data',script:'in script',other:''};
+function scriptNames(){const s=cm.getValue(),n=new Map();
+  for(const m of s.matchAll(/([A-Za-z.][\w.]*)\s*<-\s*(function\b|\\\()?/g))n.set(m[1],m[2]?'fn':'script');
+  for(const m of s.matchAll(/(?:function|\\)\s*\(([^()]*)\)/g))for(const a of m[1].split(','))if(/^\s*[A-Za-z.]/.test(a))n.set(a.trim().split(/[\s=]/)[0],'script');
+  for(const m of s.matchAll(/\bfor\s*\(\s*([\w.]+)\s+in\b/g))n.set(m[1],'script');
+  return n}
+async function suggest(c,mode){
+  if(!c.hasFocus())return{list:[],from:c.getCursor(),to:c.getCursor()};
+  const p=c.getCursor(),line=c.getLine(p.line).slice(0,p.ch),word=line.match(/[\w.]*$/)[0];let tok=word,fun='',items=[];
+  if(ready&&!busy){const buf=context(c),[a,b]=(await call('.ide$complete(line)',{line:buf})).split('\x1d'),[t,f]=a.split(FS);tok=t;fun=f;
+    if(!line.endsWith(tok))tok=word;items=b?b.split(RS).map(x=>x.split(FS)):[]}
+  const inStr=/string/.test(c.getTokenTypeAt(p)||'');
+  if(word&&word==tok&&!inStr&&c==cm){const have=new Set(items.map(i=>i[0])),q=c.getTokenAt(p).string;
+    items.unshift(...[...scriptNames()].filter(([n])=>n.startsWith(word)&&n!=word&&n!=q&&!have.has(n)))}
+  // With nothing typed yet, only arguments and columns are useful.
+  if(!tok&&!inStr)items=items.filter(i=>i[1]=='param'||i[1]=='col');
+  if(mode=='auto'&&items.some(i=>i[0]==tok)&&items.length==1)items=[];
+  const next=c.getLine(p.line)[p.ch];
+  const list=items.slice(0,100).map(([t,k])=>{
+    const paren=k=='fn'&&next!='('&&!HOF.test(fun)&&!/\?\s*[\w.]*$/.test(line);
+    return{text:k=='param'?t.replace(/\s*=$/,'')+' = ':t,kind:k,
+      render:e=>e.append(el('span',{textContent:t.replace(/=$/,'')}),el('small',{textContent:LABEL[k]??''})),
+      hint:(c2,d,o)=>{c2.replaceRange(o.text+(paren?'()':''),d.from,d.to,'complete');
+        if(paren){const q=c2.getCursor();c2.setCursor(q.line,q.ch-1)}
+        if(paren||k=='pkg')setTimeout(()=>hint(c2,'auto'))}}});
+  return{list,from:{line:p.line,ch:p.ch-tok.length},to:p}}
+function hint(c,mode){
+  if(c.state.completionActive)c.closeHint();
+  let moved=false;const mv=f=>(c2,h)=>{moved=true;f(h)};
+  c.showHint({completeSingle:mode=='tab',hint:()=>suggest(c,mode),closeCharacters:/[\s()\[\]{};,+*\/|&<>=~]/,
+    customKeys:{Up:mv(h=>h.moveFocus(-1)),Down:mv(h=>h.moveFocus(1)),PageUp:mv(h=>h.moveFocus(-h.menuSize())),PageDown:mv(h=>h.moveFocus(h.menuSize())),Tab:(_,h)=>h.pick(),Esc:(_,h)=>h.close(),
+     Enter:(c2,h)=>{if(moved)return h.pick();h.close();c2==con?submit():c2.execCommand('newlineAndIndent')}}})}
+for(const c of [cm,con]){let t;c.on('change',(_,ch)=>{
+  clearTimeout(t);const x=ch.text.join('\n');if(rawPrompt!=null||!(ch.origin=='+input'||x=='()')||x.includes('\n'))return;
+  t=setTimeout(()=>{if(c.state.completionActive?.widget||!c.hasFocus())return;
+    const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
+    if(/(^|[^\w.])[A-Za-z.][\w.]+$|[\w.)\]`][$@][\w.]*$|\w::?:?\w*$|[(,]\s*[A-Za-z.]?$/.test(l))hint(c,'auto')},70)})}
 
 /* ---------- plots ---------- */
-let plots=[],pi=-1,replacing=false,rt,seen='';
+let plots=[],pi=-1,replacing=false,rt;
 function onCanvas(d){
   if(d.event=='canvasNewPage'){const c=el('canvas',{width:0});c.setAttribute('role','img');c.ariaLabel='R plot';
-    if(replacing&&plots.length)plots[plots.length-1]=c;else{plots.push(c);if(plots.length>40)plots.shift();pi=plots.length-1}
+    if(replacing&&plots.length)plots[plots.length-1]=c;else{plots.push(c);if(plots.length>40)plots.shift();pi=plots.length-1;tool('plotT')}
     replacing=false;return}
   if(d.event!='canvasImage')return;
   const c=plots.at(-1),i=d.image;if(!c)return i.close();
@@ -387,13 +460,13 @@ function onCanvas(d){
   const x=c.getContext('2d');if(!c.dataset.on){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);c.dataset.on=1}
   x.drawImage(i,0,0);i.close();drawPlot()}
 function drawPlot(){const c=plots[pi],p=$('plot');if(p.firstChild!=(c||null))p.replaceChildren(c||el('div',{className:'empty',textContent:'Plots appear here'}));
-  $('pn').textContent=plots.length?`${pi+1} / ${plots.length}`:'';$('prev').disabled=pi<1;$('next').disabled=pi>=plots.length-1;$('png').disabled=$('delPlot').disabled=!c}
+  $('pbar').hidden=!c;$('pn').textContent=plots.length?`${pi+1} / ${plots.length}`:'';$('prev').disabled=pi<1;$('next').disabled=pi>=plots.length-1}
 $('prev').onclick=()=>{pi--;drawPlot()};$('next').onclick=()=>{pi++;drawPlot()};
 $('png').onclick=()=>plots[pi].toBlob(b=>download(b,`plot-${pi+1}.png`));
 $('delPlot').onclick=()=>{const last=pi==plots.length-1;plots.splice(pi,1);pi=Math.min(pi,plots.length-1);drawPlot();if(last&&ready&&!busy)webR.evalRVoid('grDevices::graphics.off()')};
 // Redraws the current plot when the pane changes size.
 async function size(){const r=$('plot').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h;
-  if(!ready||w<80||h<80||k==seen&&!plots.length)return;
+  if(!ready||w<80||h<80)return;
   if(k==size.done&&size.gen==gen)return;size.done=k;size.gen=gen;
   replacing=plots.length>0;const y=await call('.ide$resize(w,h)',{w:Math.max(w,240),h:Math.max(h,200)});if(y!='yes')replacing=false;else setTimeout(()=>replacing=false,300)}
 new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(function f(){if(busy&&ready)rt=setTimeout(f,500);else size()},300)}).observe($('plot'));
@@ -415,7 +488,7 @@ async function useFile(n,wd){
   if(/\.r$/i.test(n))return addScript(n,new TextDecoder().decode(await webR.FS.readFile(wd+'/'+n)));
   const v=n.replace(/\.\w+$/,'').replace(/[^A-Za-z0-9_.]+/g,'_').replace(/^(?=[^A-Za-z])/,'d');
   const q=JSON.stringify(n),code=/\.txt$/i.test(n)?`${v} <- readLines(${q})`:/\.tsv$/i.test(n)?`${v} <- read.delim(${q})`:`${v} <- read.csv(${q})`;
-  view('con');setInp(code);inp.focus()}
+  view('con');setInp(code);con.focus()}
 async function upload(list){if(!ready||busy)return print('R is busy, try the upload again when it is ready.','note');const wd=$('wd').textContent;
   for(const f of list){await webR.FS.writeFile(wd+'/'+f.name.replace(/[/\\]/g,'_'),new Uint8Array(await f.arrayBuffer()))}await refresh();tool('files')}
 $('upload').onclick=()=>$('fUp').click();$('fUp').onchange=async e=>{const l=[...e.target.files];e.target.value='';await upload(l)};
@@ -428,8 +501,8 @@ function showData(d){const o=d.data||{},k=Object.keys(o),n=Math.max(0,...k.map(c
   const rows=Array.from({length:m},(_,i)=>[String(i+1),...k.map(c=>String(o[c].values[i]??'NA'))]);
   $('data').replaceChildren(el('div',{className:'row',textContent:`${d.title||'Data'}: ${n} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')}),table(['',...k],rows));tool('data');if(innerWidth<=800)view('more')}
 
-tool('env');view('code');start();
-window.ide={cm,get busy(){return busy},get ready(){return ready}};
+tool('plotT');view('code');start();
+window.ide={cm,con,get busy(){return busy},get ready(){return ready}};
 }
 </script>
 </body>

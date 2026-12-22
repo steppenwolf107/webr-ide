@@ -19,7 +19,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 - **Packages at start**: ggplot2, dplyr, tibble and tidyr. Press Skip to stop that once, or switch it off under Packages. The list is `e$core` in `index.html`. `library(tidyverse)` attaches all nine core packages and downloads the missing ones first, `webr::install("tidyverse")` fetches the full bundle. Any other package is installed on the first `library()` call.
 - **Console**: a real R session with history, multi-line input and the same suggestions.
 - **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
-- **Other tabs**: environment, files (upload, download, import), packages, data viewer, R help.
+- **Other tabs**: environment, files (upload, download, import of CSV, Excel and RDS with separator, decimal mark and encoding detected for CSV), packages, data viewer, R help.
 
 | Key | Action |
 | --- | --- |
@@ -31,7 +31,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 | Alt+- | Insert `<-` |
 | Ctrl+Shift+M | Insert the tidyverse pipe `%>%` |
 | Shift+Alt+M | Insert the base R pipe `\|>` |
-| Ctrl+/ | Toggle comment |
+| Ctrl+Shift+C, Ctrl+/ | Toggle comment |
 | Ctrl+F | Search in the script |
 | Ctrl+S | Download the script |
 | Ctrl+L | Clear the console |
@@ -40,7 +40,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 
 On a Mac, Cmd works in place of Ctrl, except for Ctrl+Space and Ctrl+L.
 
-A script stops at the first error, and a script with a syntax error is not started.
+Commands entered while R is busy wait and run in order. A script stops at the first error, and a script with a syntax error is not started.
 
 ## Hosting
 

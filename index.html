@@ -199,11 +199,24 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
  header{gap:.4rem;padding-inline:.5rem}header button{padding-inline:.5rem}header select{width:5.6rem;padding:0 1.4rem 0 .5rem;background-position:right .45rem center}.zoom button:nth-child(2){min-width:3.4rem}
 }
 #out .in{padding-left:4ch;text-indent:-4ch}#con.nowrap #out{width:max-content;min-width:100%}#con.nowrap #out>div{white-space:pre}
+/* Finish */
+header{position:relative}header h1{display:flex;align-items:center;gap:.5rem}header h1 svg{width:1.5rem;height:1.5rem}
+#load{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}#load::after{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:var(--acc);animation:slide 1.2s ease-in-out .4s infinite backwards}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){#load::after{animation:none;width:100%}}
+#cin.wait #prompt{visibility:hidden}
+.empty svg{display:block;width:3.5rem;margin:0 auto .6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.55}.empty code{font-family:var(--mono);color:var(--acc)}
+.num{text-align:right;font-variant-numeric:tabular-nums}.cap{gap:.75rem;color:var(--dim)}.cap b{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{background:var(--bar)}button.flat:hover:not(:disabled),.tab:hover:not([aria-selected=true]){background:var(--soft);border-color:transparent}.tab:hover{color:var(--ink)}}
+.tab[aria-selected=true]{box-shadow:inset 0 -2px var(--acc)}
+.body,#slist,.CodeMirror-vscrollbar,.CodeMirror-hints{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#out .err{border-left:2px solid var(--err);padding-left:.5rem;margin-left:-.625rem}
+@media(max-width:700px),(max-width:1100px) and (orientation:portrait){header h1{display:none}}
 </style>
 </head>
 <body data-m="code">
 <header>
-  <h1>R IDE</h1>
+  <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1c5fb0"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366Z" fill="#8fc0fa"/><path d="M92 166l92 90-92 90" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>R IDE</h1>
   <button id="run" class="pri" disabled title="Run current statement or selection (Ctrl+Enter)"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Run line</button>
   <button id="runAll" disabled title="Run the whole script (Ctrl+Shift+Enter)"><svg viewBox="0 0 12 12"><path d="M0 1l6 5-6 5zM6 1l6 5-6 5z"/></svg>Run all</button>
   <button id="stop" disabled title="Stop (Esc)"><svg viewBox="0 0 12 12"><path d="M1 1h10v10H1z"/></svg>Stop</button>
@@ -214,6 +227,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
   <span class="zoom" role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" title="Reset zoom"></button><button id="zIn" aria-label="Zoom in">+</button></span>
   <label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
   <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <div id="load" aria-hidden="true"></div>
 </header>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
@@ -239,7 +253,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
         <button class="tab" role="tab" data-t="plotT">Plot</button><button class="tab" role="tab" data-t="env">Environment</button><button class="tab" role="tab" data-t="files">Files</button><button class="tab" role="tab" data-t="pkgs">Packages</button><button class="tab" role="tab" data-t="data">Data</button><button class="tab" role="tab" data-t="helpT">Help</button></div></div>
       <div class="body" id="plotT">
         <div class="row" id="pbar" hidden><button class="flat" id="prev" aria-label="Previous plot">←</button><span id="pn"></span><button class="flat" id="next" aria-label="Next plot">→</button><span class="sp"></span><button class="flat" id="png">Save PNG</button><button class="flat" id="delPlot">Remove</button></div>
-        <div id="plot"><div class="empty">Plots appear here</div></div></div>
+        <div id="plot"><div class="empty"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 2v28h44"/><path d="M8 24c8 0 8-16 15-16s8 16 18 16"/></svg>No plots yet.<br>Run a line such as <code>plot(cars)</code>.</div></div></div>
       <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
@@ -268,8 +282,14 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
 const WEBR_URL='https://webr.r-wasm.org/v0.6.1/';
 const $=i=>document.getElementById(i);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('ride.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride.'+k,JSON.stringify(v))}catch{}}};
-const download=(blob,name)=>{const a=el('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ride.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ride.'+k,JSON.stringify(v));return true}catch{return false}}};
+// On a tablet the share sheet offers "Save to Files", a plain download often leads nowhere in a Home Screen app.
+const download=async(blob,name)=>{
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});
+    if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+  const a=el('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+// Files from Windows are often not UTF-8, which would destroy umlauts.
+const decode=buf=>{try{return{text:new TextDecoder('utf-8',{fatal:true}).decode(buf),enc:''}}catch{return{text:new TextDecoder('windows-1252').decode(buf),enc:'latin1'}}};
 const FS='\x1f',RS='\x1e';
 
 /* ---------- theme, layout ---------- */
@@ -340,7 +360,7 @@ if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
 cm=CodeMirror($('editor'),{lineWrapping:store.get('wrap',true),mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
   extraKeys:{'Ctrl-Enter':()=>{used('run');runLine()},'Cmd-Enter':()=>{used('run');runLine()},'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
    'Alt--':c=>{c.replaceSelection(' <- ');used('assign')},'Shift-Ctrl-M':c=>pipe(c,'%>%'),'Shift-Cmd-M':c=>pipe(c,'%>%'),'Shift-Alt-M':c=>pipe(c,'|>'),
-   'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
+   'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Shift-Cmd-C':'toggleComment','Shift-Ctrl-7':'toggleComment','Shift-Cmd-7':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
    Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
 // Wrapped lines continue slightly indented below their own start.
 cm.on('renderLine',(c,line,e)=>{if(!c.getOption('lineWrapping'))return;const w=c.defaultCharWidth(),n=Math.min(CodeMirror.countColumn(line.text,null,2)+2,Math.floor(c.getScrollInfo().clientWidth/w*.4));
@@ -348,7 +368,9 @@ cm.on('renderLine',(c,line,e)=>{if(!c.getOption('lineWrapping'))return;const w=c
 const setWrap=on=>{cm.setOption('lineWrapping',on);$('wrap').setAttribute('aria-pressed',on);$('con').classList.toggle('nowrap',!on);cm.refresh()};
 $('wrap').onclick=()=>{const on=!cm.getOption('lineWrapping');setWrap(on);store.set('wrap',on)};setWrap(store.get('wrap',true));
 const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'rx'));return docs.get(s)};
-const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();store.set('scripts',S)};
+const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();if(!store.set('scripts',S)&&!saveS.told){saveS.told=true;print('Your scripts can no longer be stored in this browser (storage full or blocked). Use Save to keep them.','err')}};
+// A second window with the IDE would otherwise overwrite these scripts with its older copy.
+addEventListener('storage',e=>{if(e.key!='ride.scripts'||!e.newValue||document.hasFocus())return;const n=store.get('scripts',null);if(!n?.list?.length)return;clearTimeout(saveT);S=n;docs.clear();S.cur=Math.min(S.cur,S.list.length-1);cm.swapDoc(doc(S.list[S.cur]));tabs()});
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);
 function show(i){S.cur=Math.max(0,Math.min(i,S.list.length-1));cm.swapDoc(doc(S.list[S.cur]));tabs();saveS();cm.focus()}
 function tabs(){$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('button',{className:'tab',textContent:s.name,title:'Double-click to rename',onclick:()=>i!=S.cur&&show(i),ondblclick:()=>{const n=prompt('Script name',s.name);if(n?.trim()){s.name=n.trim();tabs();saveS()}}});b.setAttribute('role','tab');b.setAttribute('aria-selected',i==S.cur);
@@ -356,7 +378,7 @@ function tabs(){$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('b
 function addScript(name,code){S.list.push({name,code});show(S.list.length-1);view('code')}
 $('new').onclick=()=>{let n=1;while(S.list.some(s=>s.name==`script${n}.R`))n++;addScript(`script${n}.R`,'')};
 $('open').onclick=()=>$('fOpen').click();
-$('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)addScript(f.name,await f.text())};
+$('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)addScript(f.name,decode(await f.arrayBuffer()).text)};
 const saveFile=()=>{const n=S.list[S.cur].name;download(new Blob([cm.getValue()],{type:'text/plain'}),/\.\w+$/.test(n)?n:n+'.R')};
 $('save').onclick=saveFile;show(S.cur);
 
@@ -383,9 +405,9 @@ function moveSec(i,g){const s=secs[i];if(!s||g>=i&&g<=s.next)return;
   const off=cm.getCursor().line-s.line,ch=cm.getCursor().ch,inside=off>=0&&off<s.end-s.line,at=up?a:a+B.length+sa.length;
   cm.operation(()=>{cm.replaceRange([...B,...sa,...A,...sb].join('\n'),{line:a,ch:0},{line:z-1,ch:cm.getLine(z-1).length},'+move');cm.setCursor(at+(inside?off:0),inside?ch:0)});
   drawSecs();$('slist').querySelector('.cur')?.scrollIntoView({block:'nearest'})}
-$('sUp').onclick=()=>{const i=curSec();moveSec(i,prevSib(i))};
-$('sDown').onclick=()=>{const i=curSec();moveSec(i,secs[secs[i].next].next)};
-$('sRun').onclick=()=>{const s=secs[curSec()];if(s&&ready&&!busy){refocus=false;runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))}};
+$('sUp').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,prevSib(i))};
+$('sDown').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,secs[secs[i].next].next)};
+$('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))},true)};
 $('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';cm.replaceRange(gap+'# New section ----\n'+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:2},{line:l,ch:13});cm.focus()};
 const secKey=()=>innerWidth>1300?'secs':'secsSmall';
 const showSecs=b=>{$('secs').hidden=!b;$('sTog').setAttribute('aria-pressed',b);drawSecs();cm.refresh()};
@@ -408,7 +430,7 @@ cm.on('change',laterSecs);cm.on('swapDoc',laterSecs);cm.on('cursorActivity',()=>
 
 /* ---------- console output ---------- */
 const MAX=5000;let buf=[],raf=0;
-function print(text,cls=''){buf.push([text,cls]);raf||=requestAnimationFrame(flush)}
+function print(text,cls=''){buf.push([text,cls]);if(buf.length>2*MAX)buf.splice(0,MAX);raf||=requestAnimationFrame(flush)}
 // Terminal output: colours are drawn, links and other control codes removed, \r and \b applied.
 const cube=n=>n<232?[36,6,1].map(q=>{const v=Math.floor((n-16)/q)%6;return v?55+40*v:0}):Array(3).fill(8+10*(n-232));
 function tidy(t){t=String(t).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?/g,'').replace(/\x1b\[[0-9;?]*[A-Za-ln-z]/g,'').replace(/\x1b[^[]/g,'');
@@ -530,7 +552,7 @@ e$resize <- function(w, h) {
   if (!grepl("canvas|webr", names(grDevices::dev.cur()), ignore.case = TRUE)) return("no")
   tryCatch({ p <- grDevices::recordPlot(); if (is.null(p[[1]])) return("no"); grDevices::dev.off(); e$dev(); grDevices::replayPlot(p); "yes" }, error = function(err) "no")
 }
-options(cli.num_colors = 256L, cli.hyperlink = FALSE, cli.dynamic = FALSE, device = e$dev, help_type = "text", menu.graphics = FALSE, pager = function(files, header, title, delete.file) {
+options(error = quote(cat("\x03\n", file = stderr())), cli.num_colors = 256L, cli.hyperlink = FALSE, cli.dynamic = FALSE, device = e$dev, help_type = "text", menu.graphics = FALSE, pager = function(files, header, title, delete.file) {
   t <- unlist(lapply(files, readLines, warn = FALSE))
   e$help <- gsub("[\x1d\x1e\x1f]", "", gsub(".\b", "", paste(t, collapse = "\n")))
   if (isTRUE(delete.file)) unlink(files)
@@ -554,8 +576,16 @@ assign("library", function(package, help, ..., character.only = FALSE) {
     }
     webr::install(p)
   }
-  base::library(p, character.only = TRUE, ...)
+  o <- list(...)
+  if (!is.null(o$lib.loc) && !any(dir.exists(o$lib.loc))) o$lib.loc <- NULL # paths from another computer
+  do.call(base::library, c(list(p, character.only = TRUE), o))
 }, a)
+assign("require", function(package, lib.loc = NULL, quietly = FALSE, ..., character.only = FALSE) {
+  p <- if (character.only) package else as.character(substitute(package))
+  if (!length(find.package(p, quiet = TRUE))) webr::install(p, quiet = quietly)
+  invisible(base::require(p, quietly = quietly, character.only = TRUE, ...))
+}, a)
+assign("install.packages", function(pkgs, ...) webr::install(pkgs), a)
 for (n in c("q", "quit")) assign(n, function(...) message("Use the Restart R button to end the session"), a)
 if (!SAB) assign("readline", function(prompt = "") stop("readline() needs a cross-origin isolated page (see README)", call. = FALSE), a)
 })`;
@@ -564,7 +594,9 @@ const sab=self.crossOriginIsolated;
 const status=(s,t)=>{$('status').dataset.s=s;$('status').textContent=t};
 // Values go in as R variables, never pasted into code.
 const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
-function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').style.visibility=!ready||(b&&rawPrompt==null)?'hidden':'';markSec();if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
+function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').classList.toggle('wait',!ready||(b&&rawPrompt==null));markSec();$('load').hidden=!b||rawPrompt!=null;if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready');clearInterval(clock);if(b){since=Date.now();clock=setInterval(tick,1000)}else setTimeout(next)}
+let clock,since=0;
+function tick(){if(!ready||tidying||!busy||rawPrompt!=null)return;const t=Math.floor((Date.now()-since)/1000);status('busy','Running…'+(t>1?` ${t} s`:'')+(ahead.length?`, ${ahead.length} waiting`:''))}
 let tidying=false;
 async function tidyverse(my){
   tidying=true;$('stop').lastChild.textContent='Skip';
@@ -594,8 +626,8 @@ async function start(){
 }
 
 function onMsg(m){
-  if(m.type=='stdout')paint(tidy(m.data),'');
-  else if(m.type=='stderr'){const raw=tidy(m.data),t=plain(raw);if(/^Error( in |:|$)/.test(t))failed=true;paint(raw,'err');
+  if(m.type=='stdout'){let d=String(m.data);if(d.endsWith('\x02')){d=d.slice(0,-1);if(!d)return}paint(tidy(d),'')}
+  else if(m.type=='stderr'){if(String(m.data).endsWith('\x03')){failed=true;m.data=m.data.slice(0,-1);if(!m.data)return}const raw=tidy(m.data),t=plain(raw);paint(raw,'err');
     const p=t.match(/there is no package called ['‘’"]([\w.]+)/);if(p){const n=p[1];print(el('div',{},el('button',{textContent:`Install ${n}`,onclick:()=>install([n])})))}}
   else if(m.type=='canvas')onCanvas(m.data);
   else if(m.type=='view')showData(m.data);
@@ -604,20 +636,29 @@ function onMsg(m){
 async function onPrompt(p){
   sgr={};if(plots.some(c=>!c.width)){plots=plots.filter(c=>c.width);pi=plots.length-1;drawPlot()}
   if(failed&&queue.length){queue=[];print('Stopped at the error. The remaining lines were not run.','note')}
+  if(failed)ahead=ahead.filter(a=>!a.script);
   failed=false;
   if(queue.length){feed(p);return}
-  if(p=='> '){const g=gen;try{await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false)}
+  if(p=='> '){const g=gen;try{
+    // Brings out text that did not end in a line break, such as cat("abc").
+    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false)}
   else{rawPrompt=p;setPrompt(p);setBusy(true)}
   toEnd();if(refocus)con.focus()
 }
 let refocus=false;
 function feed(p){const l=queue.shift();print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
 function send(code){if(!ready||busy)return;if(phone.matches)view('con');queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
+// Commands entered while R is busy wait here, so fast typing and repeated Ctrl+Enter lose nothing.
+let ahead=[],lock=false;
+async function job(f,script=false){
+  if(!ready&&!busy)return;
+  if(busy||lock){if(ahead.length<200)ahead.push({f,script});tick();return}
+  lock=true;try{await f()}finally{lock=false;if(!busy)next()}}
+const next=()=>{if(ready&&!busy&&!lock&&ahead.length){const a=ahead.shift();job(a.f,a.script)}};
 const setPrompt=p=>$('prompt').textContent=p.trimEnd();
 
 /* ---------- running code ---------- */
-async function runLine(){
-  if(!ready||busy)return;refocus=false;
+const runLine=()=>job(async()=>{refocus=false;
   const sel=cm.getSelection();
   if(sel.trim())return runCode(sel);
   const c=cm.getCursor(),r=await call('.ide$stmt(code,line)',{code:cm.getValue(),line:c.line+1});
@@ -627,15 +668,15 @@ async function runLine(){
   send(cm.getRange({line:a-1,ch:0},{line:b-1,ch:1e6}));
   let n=b;while(n<cm.lineCount()-1&&/^\s*(#.*)?$/.test(cm.getLine(n)))n++;
   if(n<cm.lineCount())cm.setCursor(n,0);
-}
+},true);
 async function runCode(code){const r=await call('.ide$check(code)',{code});if(r=='ok')send(code);else syntax(r=='more'?'The code is incomplete. A bracket or quote is not closed.':r.slice(3))}
 const syntax=m=>{print('Syntax error, nothing was run: '+m.replace(/^<text>:/,'line '),'err');toEnd()};
-const runAll=()=>{if(ready&&!busy&&cm.getValue().trim()){refocus=false;return runCode(cm.getValue())}};
+const runAll=()=>job(async()=>{if(cm.getValue().trim()){refocus=false;await runCode(cm.getValue())}},true);
 const install=n=>{if(ready&&!busy){view('con');send(`webr::install(c(${n.map(x=>JSON.stringify(x)).join(', ')}))`)}};
-function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];
+function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];ahead=[];
   if(sab){webR.interrupt();return}
   if(confirm('This page cannot interrupt R, so stopping restarts the session. Variables and uploaded files are lost. Restart?'))restart()}
-function restart(){gen++;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
+function restart(){if(!lib){saveS();return location.reload()}gen++;ahead=[];lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
 $('run').onclick=()=>{runLine();tip('run')};$('runAll').onclick=runAll;$('stop').onclick=stop;
 $('restart').onclick=()=>{if(!ready||confirm('Restart R? Variables and uploaded files are lost, your scripts are kept.'))restart()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
@@ -657,10 +698,14 @@ const newer=c=>{if(c.getCursor().line<c.lineCount()-1||hi>=hist.length)return Co
 async function submit(){
   const v=con.getValue();refocus=true;
   if(rawPrompt!=null){const p=rawPrompt;rawPrompt=null;setInp('');print(p+v,'in');setBusy(true);webR.writeConsole(v+'\n');return}
-  if(busy||!ready)return;
+  if(!ready)return;
+  if(busy||lock){if(v.trim())setInp('');return v.trim()&&job(()=>enter(v))}
+  return job(()=>enter(v));
+}
+async function enter(v){
   if(!v.trim()&&!pend.length){print('>','in');return toEnd()}
   if(v.trim()){hist=hist.filter(h=>h!=v).concat(v).slice(-300);store.set('hist',hist)}hi=hist.length;
-  setInp('');const lines=[...pend,...v.split('\n')],code=lines.join('\n');
+  if(con.getValue()==v)setInp('');const lines=[...pend,...v.split('\n')],code=lines.join('\n');
   const r=await call('.ide$check(code)',{code});
   if(r=='more'){print((pend.length?'+ ':'> ')+v,'in');pend=lines;setPrompt('+ ');return toEnd()}
   pend=[];setPrompt('> ');
@@ -723,7 +768,7 @@ for(const c of [cm,con]){let t;c.on('change',(_,ch)=>{
 const apple=/Mac|iPad|iPhone/.test(navigator.platform),K=(...k)=>k.map(x=>apple?({Ctrl:'⌘',Shift:'⇧',Alt:'⌥',Enter:'↩'})[x]||x:x).join(apple?' ':'+');
 function pipe(c,p){const at=c.getCursor(),l=c.getLine(at.line).slice(0,at.ch);used('pipe');if(/(%>%|\|>)\s*$/.test(l))return;c.replaceSelection((/\s$|^$/.test(l)?'':' ')+p+' ')}
 const ins=t=>()=>{const c=active();c.focus();c.replaceSelection(t)};
-const SHORT=[['Write',[['Pipe','%>%',K('Ctrl','Shift','M'),()=>{const c=active();c.focus();pipe(c,'%>%')}],['Base R pipe','|>',K('Shift','Alt','M'),()=>{const c=active();c.focus();pipe(c,'|>')}],['Assign','<-',K('Alt','−'),ins(' <- ')],['Accept or ask for a suggestion','','Tab',()=>{active().focus();press('Tab')}],['Comment on or off','#',K('Ctrl','/'),()=>{cm.focus();cm.toggleComment()}],['Search','',K('Ctrl','F'),()=>{cm.focus();cm.execCommand('find')}]]],
+const SHORT=[['Write',[['Pipe','%>%',K('Ctrl','Shift','M'),()=>{const c=active();c.focus();pipe(c,'%>%')}],['Base R pipe','|>',K('Shift','Alt','M'),()=>{const c=active();c.focus();pipe(c,'|>')}],['Assign','<-',K('Alt','−'),ins(' <- ')],['Accept or ask for a suggestion','','Tab',()=>{active().focus();press('Tab')}],['Comment on or off','#',K('Ctrl','Shift','C'),()=>{cm.focus();cm.toggleComment()}],['Search','',K('Ctrl','F'),()=>{cm.focus();cm.execCommand('find')}]]],
  ['Run',[['Statement or selection','',K('Ctrl','Enter'),()=>runLine()],['Whole script','',K('Ctrl','Shift','Enter'),()=>runAll()],['Stop','',K('Ctrl','.'),()=>stop()],['Clear the console','','Ctrl'+(apple?' ':'+')+'L',()=>clearCon()],['Save the script','',K('Ctrl','S'),()=>saveFile()]]],
  ['tidyverse, inserted at the cursor',[['Keep rows','filter()','',ins('filter()')],['Pick columns','select()','',ins('select()')],['Add columns','mutate()','',ins('mutate()')],['Summary per group','.by','',ins('summarise(mean = mean(x), .by = group)')],['Wide to long','pivot_longer()','',ins('pivot_longer(cols = everything())')],['Plot','ggplot()','',ins('ggplot(data, aes(x, y)) +\n  geom_point()')]]]];
 function cheat(on){$('cheat').hidden=!on;if(!on||$('cheat').firstChild.childElementCount)return;
@@ -733,7 +778,7 @@ $('keysHelp').onclick=()=>cheat(true);$('cheat').onclick=e=>e.target==$('cheat')
 {let t,held=false;const off=()=>{clearTimeout(t);if(held){held=false;cheat(false)}};
   addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cheat').hidden){e.preventDefault();e.stopPropagation();cheat(false);return}
     clearTimeout(t);if(e.repeat&&held)return;if((e.key=='Control'||e.key=='Meta'&&apple&&!touch.matches)&&!e.shiftKey&&!e.altKey){if(!e.repeat&&$('cheat').hidden)t=setTimeout(()=>{held=true;cheat(true)},900)}else off()},true);
-  addEventListener('keyup',off,true);addEventListener('blur',off);addEventListener('pointerdown',()=>clearTimeout(t),true)}
+  addEventListener('keyup',off,true);addEventListener('blur',off);for(const x of ['pointerdown','wheel'])addEventListener(x,()=>clearTimeout(t),{capture:true,passive:true})}
 // Tips appear when something is typed or clicked the long way: once per session, three times in all, never again once the shortcut is used.
 const TIPS={pipe:[K('Ctrl','Shift','M'),'inserts the pipe %>%'],assign:[K('Alt','−'),'inserts <-'],run:[K('Ctrl','Enter'),'runs the current statement']};
 let tips=store.get('tips',{}),tipT;const told=new Set;
@@ -769,6 +814,7 @@ if(vv){const fitKb=()=>{if(vv.scale>1.01)return;const kb=touch.matches&&vv.heigh
   vv.addEventListener('resize',fitKb);vv.addEventListener('scroll',()=>{if(document.body.classList.contains('kb'))scrollTo(0,0)})}
 
 /* ---------- plots ---------- */
+const noPlot=$('plot').firstElementChild.cloneNode(true);
 let plots=[],pi=-1,replacing=false,rt;
 function onCanvas(d){
   if(d.event=='canvasNewPage'){const c=el('canvas',{width:0});c.setAttribute('role','img');c.ariaLabel='R plot';
@@ -779,11 +825,11 @@ function onCanvas(d){
   if(c.width!=i.width||c.height!=i.height){c.width=i.width;c.height=i.height}
   const x=c.getContext('2d');if(!c.dataset.on){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);c.dataset.on=1}
   x.drawImage(i,0,0);i.close();drawPlot()}
-function drawPlot(){const c=plots[pi],p=$('plot');if(p.firstChild!=(c||null))p.replaceChildren(c||el('div',{className:'empty',textContent:'Plots appear here'}));
+function drawPlot(){const c=plots[pi],p=$('plot');if(c?p.firstChild!=c:p.firstElementChild?.tagName=='CANVAS')p.replaceChildren(c||noPlot.cloneNode(true));
   $('pbar').hidden=!c;$('pn').textContent=plots.length?`${pi+1} / ${plots.length}`:'';$('prev').disabled=pi<1;$('next').disabled=pi>=plots.length-1}
 $('prev').onclick=()=>{pi--;drawPlot()};$('next').onclick=()=>{pi++;drawPlot()};
 $('png').onclick=()=>plots[pi].toBlob(b=>download(b,`plot-${pi+1}.png`));
-$('delPlot').onclick=()=>{const last=pi==plots.length-1;plots.splice(pi,1);pi=Math.min(pi,plots.length-1);drawPlot();if(last&&ready&&!busy)webR.evalRVoid('grDevices::graphics.off()')};
+$('delPlot').onclick=()=>{if(busy&&pi==plots.length-1)return;const last=pi==plots.length-1;plots.splice(pi,1);pi=Math.min(pi,plots.length-1);drawPlot();if(last&&ready&&!busy)webR.evalRVoid('grDevices::graphics.off()')};
 // Redraws the current plot when the pane changes size.
 async function size(){const r=$('plot').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h+'@'+scale;
   if(!ready||w<80||h<80)return;
@@ -810,14 +856,22 @@ async function refresh(){
   const vs=v?v.split(RS).map(r=>r.split(FS)):[],fs=f?f.split(RS).map(r=>r.split(FS)):[];
   $('env').replaceChildren(vs.length?table(['Name','Type','Value'],vs.map(([n,c,d,t])=>[t?link(n,()=>send(`View(${rname(n)})`),'Show data'):n,c,d])):el('div',{className:'empty',textContent:'No variables yet'}));
   $('wd').textContent=wd;
-  $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|csv|tsv|txt)$/i.test(n)?link(n,()=>useFile(n,wd),/\.r$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
+  $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|csv|tsv|txt|xlsx?|rds|rda|rdata)$/i.test(n)?link(n,()=>useFile(n,wd),/\.r$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
     s=='dir'?'':el('span',{},link('Download',async()=>download(new Blob([await webR.FS.readFile(wd+'/'+n)]),n)),link('Delete',async()=>{if(!busy&&confirm(`Delete "${n}" from the R session?`)){await webR.FS.unlink(wd+'/'+n);refresh()}}))])):el('div',{className:'empty',textContent:'No files. Upload or drop files here, they stay in this browser.'}));
   if(h){$('help').textContent=h;tool('helpT');$('helpT').scrollTop=0;if(phone.matches)view('more')}
 }
 async function useFile(n,wd){
-  if(/\.r$/i.test(n))return addScript(n,new TextDecoder().decode(await webR.FS.readFile(wd+'/'+n)));
-  const v=n.replace(/\.\w+$/,'').replace(/[^A-Za-z0-9_.]+/g,'_').replace(/^(?=[^A-Za-z])/,'d');
-  const q=JSON.stringify(n),code=/\.txt$/i.test(n)?`${v} <- readLines(${q})`:/\.tsv$/i.test(n)?`${v} <- read.delim(${q})`:`${v} <- read.csv(${q})`;
+  const x=n.split('.').pop().toLowerCase(),v=n.replace(/\.\w+$/,'').replace(/[^A-Za-z0-9_.]+/g,'_').replace(/^(?=[^A-Za-z])/,'d'),q=JSON.stringify(n);
+  let code;
+  if(/^xlsx?$/.test(x))code=`library(readxl)\n${v} <- read_excel(${q})`;
+  else if(x=='rds')code=`${v} <- readRDS(${q})`;else if(/^rda(ta)?$/.test(x))code=`load(${q})`;
+  else{const {text,enc}=decode(await webR.FS.readFile(wd+'/'+n));if(x=='r')return addScript(n,text);
+    const e=enc?`, fileEncoding = "${enc}"`:'';
+    if(x=='txt')code=`${v} <- readLines(${enc?`file(${q}, encoding = "${enc}")`:q})`;
+    else{ // separator and decimal mark as found in the file, Swiss and German Excel write ; and often a decimal comma
+      const rows=text.slice(0,50000).split(/\r?\n/).slice(0,50),head=rows[0].replace(/"[^"]*"/g,''),cnt=c=>head.split(c).length-1;
+      const sep=[';','\t',','].sort((a,b)=>cnt(b)-cnt(a))[0],dec=sep!=','&&rows.slice(1).some(l=>l.split(sep).some(f=>/^\s*"?-?\d+,\d+"?\s*$/.test(f)));
+      code=`${v} <- read.csv(${q}${sep==','?'':`, sep = ${sep=='\t'?'"\\t"':'";"'}`}${dec?', dec = ","':''}${e})`}}
   view('con');setInp(code);con.focus()}
 async function upload(list){if(!ready||busy)return print('R is busy, try the upload again when it is ready.','note');const wd=$('wd').textContent;
   for(const f of list){await webR.FS.writeFile(wd+'/'+f.name.replace(/[/\\]/g,'_'),new Uint8Array(await f.arrayBuffer()))}await refresh();tool('files')}
@@ -829,9 +883,11 @@ $('pform').onsubmit=e=>{e.preventDefault();const n=$('pname').value.split(/[\s,]
 $('tidyAuto').checked=store.get('tidy',true);$('tidyAuto').onchange=e=>store.set('tidy',e.target.checked);
 $('tidyNow').onclick=async()=>{if(!ready||busy)return;const g=gen;setBusy(true);await tidyverse(g);if(g!=gen)return;await refresh();setBusy(false);listPkgs()};
 $('hform').onsubmit=e=>{e.preventDefault();const t=$('hname').value.trim();if(t)send(`help(${JSON.stringify(t)})`)};
-function showData(d){const o=d.data||{},k=Object.keys(o),n=Math.max(0,...k.map(c=>o[c].values?.length||0)),m=Math.min(n,1000);
-  const rows=Array.from({length:m},(_,i)=>[String(i+1),...k.map(c=>String(o[c].values[i]??'NA'))]);
-  $('data').replaceChildren(el('div',{className:'row',textContent:`${d.title||'Data'}: ${n} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')}),table(['',...k],rows));tool('data');if(phone.matches)view('more')}
+function showData(d){const o=d.data||{},names='row.names' in o?o['row.names'].values:null,k=Object.keys(o).filter(c=>c!='row.names'),n=Math.max(0,...k.map(c=>o[c].values?.length||0)),m=Math.min(n,1000);
+  const num=k.map(c=>{const v=(o[c].values||[]).slice(0,200).filter(x=>x!=null&&x!='NA');return v.length>0&&v.every(x=>String(x).trim()!=''&&!isNaN(x))});
+  const rows=Array.from({length:m},(_,i)=>[String(names?names[i]:i+1),...k.map(c=>String(o[c].values[i]??'NA'))]),t=table(['',...k],rows);
+  for(const tr of t.rows)num.forEach((b,i)=>b&&tr.cells[i+1]?.classList.add('num'));
+  $('data').replaceChildren(el('div',{className:'row cap'},el('b',{textContent:(d.title||'Data').replace(/^Data: /,'')}),`${n.toLocaleString()} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')),t);tool('data');if(phone.matches)view('more')}
 
 tool('plotT');view('code');showSecs(store.get(secKey(),innerWidth>1300));start();
 window.ide={cm,con,get busy(){return busy},get ready(){return ready}};

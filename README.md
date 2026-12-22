@@ -11,6 +11,8 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 ## What it does
 
 - **Code**: several scripts, R highlighting, suggestions while you type, search, open and save `.R` files. Scripts are kept in the browser's local storage.
+- **Sections**: press Sections to list them. Write a comment that ends in four dashes, `# Load data ----`, to start one, and `## Clean ----` for a subsection. Drag a section, or use the arrows, to move it with its subsections. Ctrl+Z undoes the move.
+- **Colours**: seven code colour schemes. The appearance follows the system's light or dark setting unless you choose one.
 - **Console**: a real R session with history, multi-line input and the same suggestions.
 - **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
 - **Other tabs**: environment, files (upload, download, import), packages, data viewer, R help.

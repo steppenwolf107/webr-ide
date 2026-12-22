@@ -9,8 +9,23 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/hint/show-hint.css" integrity="sha384-kRjsHewXHC/tDWR5ARIYrr4L9IxbrrwQK6SDeJhyeC1zxtq7P9RYvyBp/H8lah6U" crossorigin="anonymous">
 <style>
 :root{color-scheme:light;--bg:#e9ebee;--pane:#fff;--bar:#f5f6f8;--line:#d5d9df;--ink:#1c2127;--dim:#5d6773;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
- --kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#6b7580;--fn:#1c5fb0;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;--x:54%;--y:46%}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1114;--pane:#181b1f;--bar:#20242a;--line:#323840;--ink:#e3e7ec;--dim:#98a3b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--kw:#d9a1e6;--str:#9ad3a5;--num:#f0b27a;--com:#8a95a2;--fn:#8fc0fa}
+ --warn:#a04a00;--sh:0 1px 2px #1c21270f;--c1:#b3261e;--c2:#23713d;--c3:#8a5a00;--c4:#1c5fb0;--c5:#8a2f8f;--c6:#0b6e78;--mono:"Cascadia Mono",ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",monospace;--x:54%;--y:46%}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1114;--pane:#181b1f;--bar:#20242a;--line:#323840;--ink:#e3e7ec;--dim:#98a3b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--warn:#f0b27a;--sh:none;--c1:#ff9088;--c2:#85d19c;--c3:#e6c36a;--c4:#7db4f5;--c5:#d9a1e6;--c6:#73d0d8}
+/* Code colour schemes: keyword, string, number, comment, function, argument, operator, three bracket levels, editor ground */
+:root{--kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#65707b;--fn:#1c5fb0;--arg:#7a5200;--op:#4a5561;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-theme=dark]{--kw:#d9a1e6;--str:#9ad3a5;--num:#f0b27a;--com:#8f9aa7;--fn:#8fc0fa;--arg:#e0c589;--op:#b5c0cc;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-code=classic]{--kw:#0000e0;--str:#036a07;--num:#0000b0;--com:#3d7558;--fn:var(--ink);--arg:var(--ink);--op:#57606a;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-theme=dark][data-code=classic]{--kw:#7fa8ff;--str:#8fd694;--num:#a9b9ff;--com:#85b59b;--fn:var(--ink);--arg:var(--ink);--op:#b5c0cc;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-code=rainbow]{--kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#65707b;--fn:#1c5fb0;--arg:#7a5200;--op:#4a5561;--b1:#b3261e;--b2:#1c5fb0;--b3:#23713d;--ebg:var(--pane);--eg:var(--bar)}
+:root[data-theme=dark][data-code=rainbow]{--kw:#d9a1e6;--str:#9ad3a5;--num:#f0b27a;--com:#8f9aa7;--fn:#8fc0fa;--arg:#e0c589;--op:#b5c0cc;--b1:#ff9088;--b2:#7db4f5;--b3:#85d19c;--ebg:var(--pane);--eg:var(--bar)}
+:root[data-code=solarized]{--kw:#5d6d00;--str:#1d756e;--num:#b03080;--com:#5c6b6d;--fn:#1d6ca8;--arg:#8a6500;--op:#52656d;--b1:#41535b;--b2:#41535b;--b3:#41535b;--ebg:#fdf6e3;--eg:#f3ecd6}
+:root[data-theme=dark][data-code=solarized]{--kw:#a5b81f;--str:#3fb8ad;--num:#ea6fae;--com:#84989c;--fn:#55a9e6;--arg:#d1a51d;--op:#a3b1b3;--b1:#b7c4c5;--b2:#b7c4c5;--b3:#b7c4c5;--ebg:#002b36;--eg:#073642}
+:root[data-code=vivid]{--kw:#c4145a;--str:#7a5c00;--num:#6d3fc4;--com:#6b6f63;--fn:#2f7300;--arg:#a34a00;--op:#c4145a;--b1:#2b2b26;--b2:#2b2b26;--b3:#2b2b26;--ebg:#fafaf7;--eg:#efefe8}
+:root[data-theme=dark][data-code=vivid]{--kw:#ff7aa8;--str:#e6db74;--num:#bfa0ff;--com:#a19d88;--fn:#a6e22e;--arg:#fdab4c;--op:#ff7aa8;--b1:#f8f8f2;--b2:#f8f8f2;--b3:#f8f8f2;--ebg:#272822;--eg:#33342c}
+:root[data-code=safe]{--kw:#0060a0;--str:#a04500;--num:#8a3d73;--com:#65707b;--fn:#0060a0;--arg:#006b50;--op:#4a5561;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-theme=dark][data-code=safe]{--kw:#62b9f0;--str:#f0a050;--num:#e09cc4;--com:#8f9aa7;--fn:#62b9f0;--arg:#4fd0aa;--op:#b5c0cc;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-code=plain]{--kw:var(--ink);--str:var(--ink);--num:var(--ink);--com:#65707b;--fn:var(--ink);--arg:var(--ink);--op:var(--ink);--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
+:root[data-theme=dark][data-code=plain]{--kw:var(--ink);--str:var(--ink);--num:var(--ink);--com:#8f9aa7;--fn:var(--ink);--arg:var(--ink);--op:var(--ink);--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;overflow:hidden}
@@ -21,43 +36,59 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 button.flat{border-color:transparent;background:none}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px;flex-wrap:wrap;background:var(--pane);border-bottom:1px solid var(--line)}
+header button{display:inline-flex;align-items:center;gap:6px}header svg{width:12px;height:12px;fill:currentColor;flex:none}
+header label{display:flex;align-items:center;gap:6px;color:var(--dim)}header select{color:var(--ink);padding:4px 6px}
 header h1{font-size:15px;margin:0 6px 0 0}
 header .sp{flex:1}
 #status{color:var(--dim);display:flex;align-items:center;gap:7px}
-#status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--num)}
+#status{margin-right:6px}#status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}
 #status[data-s=idle]::before{background:var(--ok)}#status[data-s=error]::before{background:var(--err)}
 main{flex:1;min-height:0;display:flex;padding:0 8px 8px}
 .col{display:flex;flex-direction:column;min-height:0}
 #left{flex:0 0 var(--x)}#right{flex:1}
-.pane{background:var(--pane);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
 #pCon{flex:0 0 var(--y)}
 .bar{display:flex;align-items:center;gap:4px;background:var(--bar);border-bottom:1px solid var(--line);padding:4px 6px;min-height:39px;flex:none}
 .bar b{font-weight:600;padding:0 6px}.bar .sp{flex:1}
 .sv{flex:0 0 8px;cursor:col-resize;touch-action:none}.sh{flex:0 0 8px;cursor:row-resize;touch-action:none}
-.sv:hover,.sh:hover{background:var(--soft)}
+.sv,.sh{position:relative}.sv::after,.sh::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--line)}.sv::after{width:3px;height:36px}.sh::after{height:3px;width:36px}.sv:hover::after,.sh:hover::after{background:var(--acc)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
 .tabs>*{flex:none}
 .tab{border-color:transparent;background:none;color:var(--dim)}
 .tab[aria-selected=true]{background:var(--pane);border-color:var(--line);color:var(--ink);font-weight:600}
 .body{flex:1;min-height:0;overflow:auto}
-#editor{flex:1;min-height:0;position:relative}
+#work{flex:1;min-height:0;display:flex}#editor{flex:1;min-height:0;position:relative}
+#secs{flex:0 0 210px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bar)}
+#slist{flex:1;overflow:auto;margin:0;padding:6px;list-style:none;position:relative}
+#slist li{display:flex;align-items:center;border-radius:6px;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+#slist li:hover{background:var(--soft)}#slist li.cur{background:var(--pane);border-color:var(--line);font-weight:600}
+#slist li.drag{opacity:.45}#slist.on li{cursor:grabbing}
+#slist li.before::before,#slist li.after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--acc)}#slist li.before::before{top:-3px}#slist li.after::after{bottom:-3px}
+.grip{touch-action:none;color:var(--dim);padding:6px 4px;font-size:12px}
+#slist li button{flex:1;border:0;background:none;text-align:left;padding:5px 4px;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;cursor:inherit}
+#sbar{display:flex;gap:4px;padding:6px;border-top:1px solid var(--line)}#sbar button{flex:1;padding:4px 2px}
+button[aria-pressed=true]:not(#mnav *){background:var(--soft);border-color:var(--acc)}
+.CodeMirror,#pCon,#help,table{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .CodeMirror{height:100%;background:var(--pane);color:var(--ink);font:13.5px/1.55 var(--mono)}
 .CodeMirror-gutters{background:var(--pane);border-right:1px solid var(--line)}
 .CodeMirror-linenumber{color:var(--dim)}.CodeMirror-cursor{border-color:var(--ink)}
 .CodeMirror-activeline-background{background:var(--bar)}
 .CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected,.CodeMirror-line::selection,.CodeMirror-line>span::selection,.CodeMirror-line>span>span::selection{background:var(--soft)}
-.cm-s-ide .cm-keyword{color:var(--kw)}.cm-s-ide .cm-string{color:var(--str)}.cm-s-ide .cm-number,.cm-s-ide .cm-atom{color:var(--num)}.cm-s-ide .cm-comment{color:var(--com);font-style:italic}.cm-s-ide .cm-builtin{color:var(--fn)}.cm-s-ide .cm-operator,.cm-s-ide .cm-variable,.cm-s-ide .cm-variable-2{color:var(--ink)}
+.cm-s-ide .cm-keyword{color:var(--kw)}.cm-s-ide .cm-string,.cm-s-ide .cm-string-2{color:var(--str)}.cm-s-ide .cm-number,.cm-s-ide .cm-atom{color:var(--num)}.cm-s-ide .cm-comment{color:var(--com);font-style:italic}.cm-s-ide .cm-builtin,.cm-s-ide .cm-fcall{color:var(--fn)}.cm-s-ide .cm-argname{color:var(--arg)}.cm-s-ide .cm-operator,.cm-s-ide .cm-arg-is{color:var(--op)}.cm-s-ide .cm-variable,.cm-s-ide .cm-variable-3{color:inherit}
+.cm-s-ide .cm-sect{font-weight:700;font-style:normal}.cm-s-ide .cm-br1{color:var(--b1)}.cm-s-ide .cm-br2{color:var(--b2)}.cm-s-ide .cm-br3{color:var(--b3)}
+:root[data-code=plain] .cm-s-ide .cm-keyword,:root[data-code=classic] .cm-s-ide .cm-keyword{font-weight:600}
+#editor .CodeMirror,#editor .CodeMirror-gutters{background:var(--ebg)}#editor .CodeMirror-activeline-background{background:var(--eg)}
 div.CodeMirror span.CodeMirror-matchingbracket{color:var(--ink);background:var(--soft);outline:1px solid var(--acc)}
 .CodeMirror-dialog{background:var(--bar);color:var(--ink)}
 .CodeMirror-hints{z-index:20;background:var(--pane);border-color:var(--line);font:13px/1.5 var(--mono)}
 .CodeMirror-hint{color:var(--ink)}li.CodeMirror-hint-active{background:var(--acc);color:var(--acc-ink)}
 #pCon{font:13px/1.5 var(--mono)}#pCon .bar{font:14px system-ui,sans-serif}
-#con{padding:8px 10px;cursor:text}
-#out>div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
-#out .in{color:var(--fn)}#out .err{color:var(--err)}#out .note{color:var(--dim)}
+#con{padding:8px 10px;cursor:text;scrollbar-gutter:stable}
+#out>div{tab-size:8;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+#out .in{color:var(--acc)}#out .err{color:var(--err)}#out .note{color:var(--dim)}
 #out button{font:13px system-ui,sans-serif;padding:2px 8px;margin:2px 0}
-#cin{display:flex;gap:8px}#prompt{color:var(--fn);white-space:pre}
+#cin{display:flex;gap:8px}#prompt{color:var(--acc);white-space:pre}
 #inp{flex:1}
 #inp .CodeMirror{height:auto;background:none;font:inherit}#inp .CodeMirror-lines,#inp pre.CodeMirror-line{padding:0}
 .CodeMirror-hints{max-height:15em;min-width:230px;border-radius:6px;box-shadow:0 4px 14px #0003}
@@ -84,28 +115,31 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
  header h1,.sv,.sh{display:none}main,.col{display:contents}
  .pane{display:none;margin:0 8px 8px;flex:1 1 0!important}
  body[data-m=code] #pCode,body[data-m=con] #pCon,body[data-m=more] #pMore{display:flex}
- .CodeMirror,#pCon{font-size:16px}
+ .CodeMirror,#pCon{font-size:16px}#secs{flex-basis:46%}.grip{padding:10px 8px}header label span{display:none}
 }
 </style>
 </head>
 <body data-m="code">
 <header>
   <h1>R IDE</h1>
-  <button id="run" class="pri" disabled title="Run current statement or selection (Ctrl+Enter)">Run line</button>
-  <button id="runAll" disabled title="Run the whole script (Ctrl+Shift+Enter)">Run all</button>
-  <button id="stop" disabled title="Stop (Esc)">Stop</button>
+  <button id="run" class="pri" disabled title="Run current statement or selection (Ctrl+Enter)"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Run line</button>
+  <button id="runAll" disabled title="Run the whole script (Ctrl+Shift+Enter)"><svg viewBox="0 0 12 12"><path d="M0 1l6 5-6 5zM6 1l6 5-6 5z"/></svg>Run all</button>
+  <button id="stop" disabled title="Stop (Esc)"><svg viewBox="0 0 12 12"><path d="M1 1h10v10H1z"/></svg>Stop</button>
   <button id="restart" title="Start a fresh R session">Restart R</button>
-  <span class="sp"></span>
   <span id="status" role="status" data-s="load">Loading R…</span>
-  <button id="theme" class="flat">Dark</button>
+  <span class="sp"></span>
+  <label><span>Code colours</span><select id="scheme" aria-label="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
+  <label><span>Appearance</span><select id="theme" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
   <div class="col" id="left">
     <section class="pane" id="pCode" aria-label="Code">
-      <div class="bar"><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script" aria-label="New script">+</button><span class="sp"></span>
+      <div class="bar"><button class="flat" id="sTog" aria-pressed="false" title="Show or hide the section list">Sections</button><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script" aria-label="New script">+</button><span class="sp"></span>
         <button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
-      <div id="editor"></div>
+      <div id="work"><div id="secs" hidden><ul id="slist" aria-label="Sections"></ul>
+        <div id="sbar"><button id="sUp" title="Move section up" aria-label="Move section up">↑</button><button id="sDown" title="Move section down" aria-label="Move section down">↓</button><button id="sRun" title="Run this section">Run</button><button id="sAdd" title="Insert a section at the cursor">Add</button></div></div>
+        <div id="editor"></div></div>
     </section>
   </div>
   <div class="sv" data-split="x"></div>
@@ -152,9 +186,14 @@ const download=(blob,name)=>{const a=el('a',{href:URL.createObjectURL(blob),down
 const FS='\x1f',RS='\x1e';
 
 /* ---------- theme, layout ---------- */
-const setTheme=t=>{document.documentElement.dataset.theme=t;$('theme').textContent=t=='dark'?'Light':'Dark'};
-setTheme(store.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
-$('theme').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';setTheme(t);store.set('theme',t)};
+const sysDark=matchMedia('(prefers-color-scheme:dark)');
+const setTheme=()=>{const v=$('theme').value;document.documentElement.dataset.theme=v=='system'?(sysDark.matches?'dark':'light'):v};
+$('theme').value=store.get('appearance','system');if(!$('theme').value)$('theme').value='system';setTheme();
+sysDark.addEventListener('change',setTheme);
+$('theme').onchange=()=>{setTheme();store.set('appearance',$('theme').value)};
+const setScheme=()=>document.documentElement.dataset.code=$('scheme').value;
+$('scheme').value=store.get('scheme','standard');if(!$('scheme').value)$('scheme').value='standard';setScheme();
+$('scheme').onchange=()=>{setScheme();store.set('scheme',$('scheme').value)};
 const view=v=>{document.body.dataset.m=v;for(const b of $('mnav').children)b.setAttribute('aria-pressed',b.dataset.v==v);if(v=='code')cm?.refresh();if(v=='con')$('con').scrollTop=1e9};
 let cm;$('mnav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
 for(const s of document.querySelectorAll('[data-split]')){
@@ -167,28 +206,45 @@ $('tools').onclick=e=>e.target.dataset.t&&tool(e.target.dataset.t);
 
 /* ---------- scripts and editor ---------- */
 const SAMPLE=`# Ctrl+Enter runs the current statement, Ctrl+Shift+Enter the whole script
+# Drag sections in the list on the left to reorder the script
+
+# Data ----
 data(mtcars)
 summary(mtcars$mpg)
 
+# Model ----
 fit <- lm(mpg ~ wt, data = mtcars)
 summary(fit)
 
+# Scatter plot ----
 plot(mpg ~ wt, data = mtcars, pch = 19, col = "steelblue",
      xlab = "Weight (1000 lbs)", ylab = "Miles per gallon")
 abline(fit, col = "firebrick", lwd = 2)
 
+# Diagnostics ----
 par(mfrow = c(2, 2))
 plot(fit)
 par(mfrow = c(1, 1))
 `;
+// R highlighting plus function calls, argument names, bracket depth and section headings.
+const SECT=/^\s*(#+)\s*(.*?\S)\s*(?:-{4,}|={4,}|#{4,})\s*$/;
+CodeMirror.defineMode('rx',cfg=>{const b=CodeMirror.getMode(cfg,'r');return{...b,
+  startState:()=>({b:CodeMirror.startState(b),p:''}),copyState:s=>({b:CodeMirror.copyState(b,s.b),p:s.p}),
+  indent:(s,t,l)=>b.indent(s.b,t,l),
+  token(st,s){const k=b.token(st,s.b),w=st.current();
+    if(k=='comment')return SECT.test(st.string)&&!s.p?'comment sect':k;
+    if(k==null&&/^[([{]$/.test(w)){s.p+=w;return'br'+((s.p.length-1)%3+1)}
+    if(k==null&&/^[)\]}]$/.test(w)){s.p=s.p.slice(0,-1);return'br'+(s.p.length%3+1)}
+    if(k=='variable'||k=='builtin'){if(st.match(/^\s*\(/,false))return'fcall';if(s.p.endsWith('(')&&st.match(/^\s*=(?!=)/,false))return'argname'}
+    return k}}});
 let S=store.get('scripts',null);
 if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
-cm=CodeMirror($('editor'),{mode:'r',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
+cm=CodeMirror($('editor'),{mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
   extraKeys:{'Ctrl-Enter':()=>runLine(),'Cmd-Enter':()=>runLine(),'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
    'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> '),
    'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
    Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
-const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'r'));return docs.get(s)};
+const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'rx'));return docs.get(s)};
 const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();store.set('scripts',S)};
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);
 function show(i){S.cur=Math.max(0,Math.min(i,S.list.length-1));cm.swapDoc(doc(S.list[S.cur]));tabs();saveS();cm.focus()}
@@ -201,9 +257,74 @@ $('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)a
 const saveFile=()=>{const n=S.list[S.cur].name;download(new Blob([cm.getValue()],{type:'text/plain'}),/\.\w+$/.test(n)?n:n+'.R')};
 $('save').onclick=saveFile;show(S.cur);
 
+/* ---------- sections ---------- */
+// A section is a comment such as "# Load data ----". More # signs make a subsection, which moves with its parent.
+// Headings inside brackets are ignored, so moving a section cannot tear a function apart.
+let secs=[];
+function readSecs(){const out=[],n=cm.lineCount();
+  for(let i=0;i<n;i++){const m=cm.getLine(i).match(SECT);if(!m||!/sect/.test(cm.getTokenTypeAt({line:i,ch:cm.getLine(i).length})||''))continue;
+    out.push({line:i,level:m[1].length,title:m[2]})}
+  out.forEach((s,i)=>{const j=out.findIndex((t,k)=>k>i&&t.level<=s.level);s.next=j<0?out.length:j;s.end=j<0?n:out[j].line});return out}
+const curSec=()=>{const l=cm.getCursor().line;return secs.findLastIndex(s=>s.line<=l)};
+function drawSecs(){if($('secs').hidden)return;secs=readSecs();const top=Math.min(...secs.map(s=>s.level));
+  $('slist').replaceChildren(...(secs.length?secs.map((s,i)=>{const li=el('li',{},el('span',{className:'grip',textContent:'⠿',ariaHidden:'true'}),el('button',{textContent:s.title,title:s.title,onclick:()=>{cm.setCursor(s.line,0);cm.scrollIntoView({line:s.line,ch:0},0);cm.scrollTo(null,cm.heightAtLine(s.line,'local')-6);if(innerWidth>800)cm.focus()}}));
+    li.style.paddingLeft=(s.level-top)*14+'px';li.dataset.i=i;return li}):[el('div',{className:'empty',textContent:'No sections yet. Press Add, or end a comment with four dashes: # Load data ----'})]));markSec()}
+const prevSib=i=>{for(let k=i-1;k>=0&&secs[k].level>=secs[i].level;k--)if(secs[k].level==secs[i].level)return k;return-1};
+function markSec(){if($('secs').hidden)return;const i=curSec();[...$('slist').children].forEach((e,k)=>e.classList.toggle('cur',k==i));
+  $('sUp').disabled=i<0||prevSib(i)<0;$('sDown').disabled=i<0||secs[i].next>=secs.length||secs[secs[i].next].level!=secs[i].level;$('sRun').disabled=i<0||!ready||busy}
+// Moves section i in front of section g (g = secs.length means the end). One undo step.
+function moveSec(i,g){const s=secs[i];if(!s||g>=i&&g<=s.next)return;
+  const up=g<i,a=up?secs[g].line:s.line,m=up?s.line:s.end,z=up?s.end:(g<secs.length?secs[g].line:cm.lineCount());
+  const split=(x,y)=>{const l=[];for(let k=x;k<y;k++)l.push(cm.getLine(k));let n=l.length;while(n>1&&!l[n-1].trim())n--;return[l.slice(0,n),l.slice(n)]};
+  const [A,sa]=split(a,m),[B,sb]=split(m,z);if(z==cm.lineCount()&&!sa.length)sa.push('');
+  const off=cm.getCursor().line-s.line,ch=cm.getCursor().ch,inside=off>=0&&off<s.end-s.line,at=up?a:a+B.length+sa.length;
+  cm.operation(()=>{cm.replaceRange([...B,...sa,...A,...sb].join('\n'),{line:a,ch:0},{line:z-1,ch:cm.getLine(z-1).length},'+move');cm.setCursor(at+(inside?off:0),inside?ch:0)});
+  drawSecs();$('slist').querySelector('.cur')?.scrollIntoView({block:'nearest'})}
+$('sUp').onclick=()=>{const i=curSec();moveSec(i,prevSib(i))};
+$('sDown').onclick=()=>{const i=curSec();moveSec(i,secs[secs[i].next].next)};
+$('sRun').onclick=()=>{const s=secs[curSec()];if(s&&ready&&!busy){refocus=false;runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))}};
+$('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';cm.replaceRange(gap+'# New section ----\n'+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:2},{line:l,ch:13});cm.focus()};
+const showSecs=b=>{$('secs').hidden=!b;$('sTog').setAttribute('aria-pressed',b);drawSecs();cm.refresh()};
+$('sTog').onclick=()=>{showSecs($('secs').hidden);store.set('secs',!$('secs').hidden)};
+let secT;const laterSecs=()=>{clearTimeout(secT);secT=setTimeout(drawSecs,150)};
+cm.on('change',laterSecs);cm.on('swapDoc',laterSecs);cm.on('cursorActivity',()=>{if(cm.operation)requestAnimationFrame(markSec)});
+{const L=$('slist');let d=null;
+  const clear=()=>{for(const e of L.querySelectorAll('.before,.after,.drag'))e.classList.remove('before','after','drag');L.classList.remove('on')};
+  L.onpointerdown=e=>{const li=e.target.closest('li');if(!li||e.button||e.pointerType=='touch'&&!e.target.closest('.grip'))return;d={i:+li.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId}};
+  L.onpointermove=e=>{if(!d||e.pointerId!=d.id)return;
+    if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;clearTimeout(secT);d.on=true;L.setPointerCapture(e.pointerId)}
+    clear();L.classList.add('on');const li=[...L.children],b=L.getBoundingClientRect();
+    if(e.clientY<b.top+24)L.scrollTop-=10;if(e.clientY>b.bottom-24)L.scrollTop+=10;
+    for(let k=d.i;k<secs[d.i].next;k++)li[k].classList.add('drag');
+    let g=li.findIndex(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});if(g<0)g=li.length;
+    d.g=g;if(g>=d.i&&g<=secs[d.i].next)return;g<li.length?li[g].classList.add('before'):li.at(-1).classList.add('after')};
+  L.onpointerup=()=>{const x=d;d=null;clear();if(x?.on){L.addEventListener('click',e=>{e.stopPropagation();e.preventDefault()},{capture:true,once:true});setTimeout(()=>L.dispatchEvent(new Event('click')),0);moveSec(x.i,x.g)}};
+  L.onpointercancel=()=>{d=null;clear()};
+  addEventListener('keydown',e=>{if(e.key=='Escape'&&d){d=null;clear();e.preventDefault()}},true)}
+
 /* ---------- console output ---------- */
 const MAX=5000;let buf=[],raf=0;
 function print(text,cls=''){buf.push([text,cls]);raf||=requestAnimationFrame(flush)}
+// Terminal output: colours are drawn, links and other control codes removed, \r and \b applied.
+const cube=n=>n<232?[36,6,1].map(q=>{const v=Math.floor((n-16)/q)%6;return v?55+40*v:0}):Array(3).fill(8+10*(n-232));
+function tidy(t){t=String(t).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?/g,'').replace(/\x1b\[[0-9;?]*[A-Za-ln-z]/g,'').replace(/\x1b[^[]/g,'');
+  if(t.includes('\r'))t=t.split('\r').filter(Boolean).reduce((a,b)=>/\x1b/.test(a+b)?b:b+a.slice(b.length),'');
+  while(/[^\x08]\x08/.test(t))t=t.replace(/[^\x08]\x08/,'');
+  return t.replace(/[\0-\x08\x0b-\x1a\x1c-\x1f\x7f]/g,'')}
+const plain=t=>t.replace(/\x1b\[[0-9;]*m/g,'').replace(/\x1b/g,'');
+let sgr={};
+function paint(t,cls){
+  if(!t.includes('\x1b')&&!Object.keys(sgr).length)return print(t,cls);
+  const d=el('div',{className:cls});
+  t.split(/\x1b\[([0-9;]*)m/).forEach((x,i)=>{
+    if(i%2){const c=x.split(';').map(Number);
+      for(let k=0;k<c.length;k++){const n=c[k];
+        if(!n)sgr={};else if(n==1)sgr.fontWeight='700';else if(n==2)sgr.opacity='.7';else if(n==3)sgr.fontStyle='italic';else if(n==4)sgr.textDecoration='underline';
+        else if(n==22){delete sgr.fontWeight;delete sgr.opacity}else if(n==23)delete sgr.fontStyle;else if(n==24)delete sgr.textDecoration;else if(n==39)delete sgr.color;
+        else if(n>30&&n<37||n>90&&n<97)sgr.color=`var(--c${n%10})`;else if(n==30||n==37||n==97)sgr.color='var(--ink)';else if(n==90)sgr.color='var(--dim)';
+        else if(n==38||n==48){let col;if(c[k+1]==5){const m=c[k+2];col=m>15?`rgb(${cube(m)})`:m%8==0||m%8==7?(m==8?'var(--dim)':'var(--ink)'):`var(--c${m%8})`;k+=2}else{col=`rgb(${c.slice(k+2,k+5)})`;k+=4}if(n==38)sgr.color=col}}}
+    else if(x){const e=el('span',{textContent:x.replace(/\x1b/g,'')});Object.assign(e.style,sgr);d.append(e)}});
+  print(d)}
 function flush(){cancelAnimationFrame(raf);raf=0;const o=$('out'),c=$('con'),stick=c.scrollHeight-c.scrollTop-c.clientHeight<60;
   o.append(...buf.slice(-MAX).map(([t,k])=>t instanceof Node?t:el('div',{className:k,textContent:t})));buf=[];
   while(o.childElementCount>MAX)o.firstChild.remove();if(stick)c.scrollTop=c.scrollHeight}
@@ -283,13 +404,14 @@ e$complete <- function(line) {
   n <- c(par, cols, x[o]); k <- c(rep("param", length(par)), rep("col", length(cols)), k[o])
   paste0(tok, e$FS, fun, "\x1d", paste(n, k, sep = e$FS, collapse = e$RS))
 }
+e$width <- function(n) { options(width = n); "" }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
 e$resize <- function(w, h) {
   e$w <- w; e$h <- h
   if (!grepl("canvas|webr", names(grDevices::dev.cur()), ignore.case = TRUE)) return("no")
   tryCatch({ p <- grDevices::recordPlot(); if (is.null(p[[1]])) return("no"); grDevices::dev.off(); e$dev(); grDevices::replayPlot(p); "yes" }, error = function(err) "no")
 }
-options(device = e$dev, help_type = "text", menu.graphics = FALSE, pager = function(files, header, title, delete.file) {
+options(cli.num_colors = 256L, cli.hyperlink = FALSE, cli.dynamic = FALSE, device = e$dev, help_type = "text", menu.graphics = FALSE, pager = function(files, header, title, delete.file) {
   t <- unlist(lapply(files, readLines, warn = FALSE))
   e$help <- gsub("[\x1d\x1e\x1f]", "", gsub(".\b", "", paste(t, collapse = "\n")))
   if (isTRUE(delete.file)) unlink(files)
@@ -306,7 +428,7 @@ const sab=self.crossOriginIsolated;
 const status=(s,t)=>{$('status').dataset.s=s;$('status').textContent=t};
 // Values go in as R variables, never pasted into code.
 const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
-function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').style.visibility=!ready||(b&&rawPrompt==null)?'hidden':'';if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
+function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').style.visibility=!ready||(b&&rawPrompt==null)?'hidden':'';markSec();if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
 async function start(){
   const my=++gen;ready=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
   try{
@@ -320,19 +442,20 @@ async function start(){
     await w.evalRVoid(SETUP,{env:{SAB:sab}});
     if(my!=gen)return;
     ready=true;print(`R ${w.versionR} on webR ${w.version}. `+(sab?'':'Stop restarts the session here, see README for interrupt support.'),'note');
-    await size();await refresh();setBusy(false);
+    await size();await width();await refresh();setBusy(false);
   }catch(e){if(my!=gen)return;console.error(e);status('error','R could not start');print('Could not start R: '+(e?.message||e)+'\nThe first start needs an internet connection to webr.r-wasm.org.','err')}
 }
-const strip=s=>String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g,'');
+
 function onMsg(m){
-  if(m.type=='stdout')print(strip(m.data));
-  else if(m.type=='stderr'){const t=strip(m.data);if(/^Error( in |:|$)/.test(t))failed=true;print(t,'err');
+  if(m.type=='stdout')paint(tidy(m.data),'');
+  else if(m.type=='stderr'){const raw=tidy(m.data),t=plain(raw);if(/^Error( in |:|$)/.test(t))failed=true;paint(raw,'err');
     const p=t.match(/there is no package called ['‘’"]([\w.]+)/);if(p){const n=p[1];print(el('div',{},el('button',{textContent:`Install ${n}`,onclick:()=>install([n])})))}}
   else if(m.type=='canvas')onCanvas(m.data);
   else if(m.type=='view')showData(m.data);
   else if(m.type=='prompt')onPrompt(m.data);
 }
 async function onPrompt(p){
+  sgr={};
   if(failed&&queue.length){queue=[];print('Stopped at the error. The remaining lines were not run.','note')}
   failed=false;
   if(queue.length){feed(p);return}
@@ -375,7 +498,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKe
 
 /* ---------- console input ---------- */
 let hist=store.get('hist',[]),hi=hist.length;
-const con=CodeMirror($('inp'),{mode:'r',theme:'ide',lineWrapping:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,scrollbarStyle:null,
+const con=CodeMirror($('inp'),{mode:'rx',theme:'ide',lineWrapping:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,scrollbarStyle:null,
   extraKeys:{Enter:()=>submit(),'Shift-Enter':'newlineAndIndent',Up:c=>older(c),Down:c=>newer(c),Esc:c=>{if(busy)return CodeMirror.Pass;pend=[];setPrompt('> ');setInp('')},
    Tab:c=>{if(c.getValue().trim())hint(c,'tab')},'Ctrl-Space':c=>hint(c,'tab'),'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> ')}});
 con.getInputField().setAttribute('aria-label','R console input');
@@ -471,6 +594,12 @@ async function size(){const r=$('plot').getBoundingClientRect(),w=Math.round(r.w
   replacing=plots.length>0;const y=await call('.ide$resize(w,h)',{w:Math.max(w,240),h:Math.max(h,200)});if(y!='yes')replacing=false;else setTimeout(()=>replacing=false,300)}
 new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(function f(){if(busy&&ready)rt=setTimeout(f,500);else size()},300)}).observe($('plot'));
 
+// R wraps its output at the width of the console, so tables stay aligned.
+let wt,cols=0,colGen=0;const probe=el('span',{textContent:'0'.repeat(50)});probe.style.cssText='position:absolute;visibility:hidden;white-space:pre';$('con').append(probe);
+async function width(){const cw=probe.getBoundingClientRect().width/50,n=Math.max(40,Math.min(200,Math.floor(($('con').clientWidth-21)/cw)));
+  if(!ready||!cw||n==cols&&colGen==gen)return;cols=n;colGen=gen;await call('.ide$width(n)',{n})}
+new ResizeObserver(()=>{clearTimeout(wt);wt=setTimeout(function f(){if(busy&&ready)wt=setTimeout(f,300);else width()},200)}).observe($('con'));
+
 /* ---------- environment, files, packages, data, help ---------- */
 const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{textContent:h})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},c))))));
 const link=(t,f,title='')=>el('button',{className:'flat',textContent:t,onclick:f,title});
@@ -501,7 +630,7 @@ function showData(d){const o=d.data||{},k=Object.keys(o),n=Math.max(0,...k.map(c
   const rows=Array.from({length:m},(_,i)=>[String(i+1),...k.map(c=>String(o[c].values[i]??'NA'))]);
   $('data').replaceChildren(el('div',{className:'row',textContent:`${d.title||'Data'}: ${n} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')}),table(['',...k],rows));tool('data');if(innerWidth<=800)view('more')}
 
-tool('plotT');view('code');start();
+tool('plotT');view('code');showSecs(store.get('secs',innerWidth>800));start();
 window.ide={cm,con,get busy(){return busy},get ready(){return ready}};
 }
 </script>

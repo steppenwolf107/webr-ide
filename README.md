@@ -15,7 +15,8 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 - **Code**: several scripts, R highlighting, suggestions while you type, search, open and save `.R` files. Scripts are kept in the browser's local storage.
 - **Sections**: press Sections to list them. Write a comment that ends in four dashes, `# Load data ----`, to start one, and `## Clean ----` for a subsection. Drag a section, or use the arrows, to move it with its subsections. Ctrl+Z undoes the move.
 - **Colours**: seven code colour schemes. The appearance follows the system's light or dark setting unless you choose one.
-- **Screens**: very wide windows (4K) show the plot beside the other tabs and use larger text. An upright iPad stacks code, console and plot. Touch devices get larger targets and a row of R symbols above the on-screen keyboard. Text size can be set by hand.
+- **Screens**: very wide windows (4K) show the plot beside the other tabs and use larger text. An upright iPad stacks code, console and plot. Touch devices get larger targets and a row of R symbols above the on-screen keyboard. The − and + buttons change the zoom.
+- **tidyverse**: the nine core packages load when R starts. Press Skip to stop that once, or switch it off under Packages. `library(tidyverse)` attaches the same nine, `webr::install("tidyverse")` fetches the full bundle.
 - **Console**: a real R session with history, multi-line input and the same suggestions.
 - **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
 - **Other tabs**: environment, files (upload, download, import), packages, data viewer, R help.
@@ -27,12 +28,15 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 | Tab | Accept the suggestion, or ask for one |
 | Up, Down | Choose a suggestion |
 | Ctrl+Space | Show suggestions |
-| Alt+- / Ctrl+Shift+M | Insert `<-` / `\|>` |
+| Alt+- | Insert `<-` |
+| Ctrl+Shift+M | Insert the tidyverse pipe `%>%` |
+| Shift+Alt+M | Insert the base R pipe `\|>` |
 | Ctrl+/ | Toggle comment |
 | Ctrl+F | Search in the script |
 | Ctrl+S | Download the script |
 | Ctrl+L | Clear the console |
-| Esc | Stop |
+| Esc, Ctrl+. | Stop |
+| Hold Ctrl | Show the shortcuts |
 
 On a Mac, Cmd works in place of Ctrl, except for Ctrl+Space and Ctrl+L.
 

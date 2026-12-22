@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>R IDE</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
 :root[data-theme=dark][data-code=plain]{--kw:var(--ink);--str:var(--ink);--num:var(--ink);--com:#8f9aa7;--fn:var(--ink);--arg:var(--ink);--op:var(--ink);--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;height:var(--vh,100dvh);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:0.875rem/1.45 system-ui,sans-serif;overflow:hidden}
+body{margin:0;height:var(--vh,100%);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:0.875rem/1.45 system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button,select{background:var(--pane);border:1px solid var(--line);border-radius:0.375rem;padding:0.25rem 0.625rem;cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled){border-color:var(--acc)}
@@ -61,7 +61,7 @@ main{flex:1;min-height:0;display:flex;padding:0 0.5rem 0.5rem}
 .tab{border-color:transparent;background:none;color:var(--dim)}
 .tab[aria-selected=true]{background:var(--pane);border-color:var(--line);color:var(--ink);font-weight:600}
 .body{flex:1;min-height:0;overflow:auto}
-#work{flex:1;min-height:0;display:flex}#editor{flex:1;min-height:0;position:relative}
+#work{flex:1;min-height:0;display:flex;position:relative}#editor{flex:1;min-height:0;position:relative}
 #secs{flex:0 0 13.125rem;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bar)}
 #slist{flex:1;overflow:auto;margin:0;padding:0.375rem;list-style:none;position:relative}
 #slist li{display:flex;align-items:center;border-radius:0.375rem;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
@@ -156,6 +156,24 @@ button{touch-action:manipulation}
 @media(pointer:coarse) and (max-width:1100px) and (orientation:portrait){
  body.kb main>.sv,body.kb[data-f=code] #right,body.kb[data-f=con] #left{display:none}body.kb #left{flex:1}
 }
+/* The page itself never scrolls, only the panes do */
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+html{touch-action:pan-x pan-y}
+.body,#slist,.CodeMirror-hints,#cheat>div{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#editor .CodeMirror-scroll{overscroll-behavior:contain}
+#inp .CodeMirror-scroll{overflow:hidden!important}
+/* Zoom, shortcuts */
+.zoom{display:flex}.zoom button{padding-inline:.7rem;justify-content:center}.zoom button+button{margin-left:-1px}
+.zoom button:first-child{border-radius:6px 0 0 6px}.zoom button:nth-child(2){border-radius:0;min-width:3.9rem;font-variant-numeric:tabular-nums}.zoom button:last-child{border-radius:0 6px 6px 0}
+#tip{position:absolute;right:.9rem;bottom:.9rem;z-index:6;display:flex;align-items:center;gap:.5rem;background:var(--ink);color:var(--pane);border-radius:8px;padding:.3rem .4rem .3rem .8rem;max-width:calc(100% - 1.8rem);box-shadow:0 4px 14px #0004}
+#tip button{background:none;border:0;color:inherit;min-height:2rem}#tip kbd{border-color:currentColor;background:none;color:inherit}
+kbd{font:inherit;font-size:.8125rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .4rem;background:var(--bar);white-space:nowrap}
+#cheat{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:1rem;background:#0006}
+#cheat>div{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:1rem;width:min(46rem,100%);max-height:100%;overflow:auto;box-shadow:0 12px 40px #0005}
+#cheat h2{font-size:1rem;margin:0 0 .5rem}#cheat section{columns:20rem 2;column-gap:1.5rem;margin-bottom:.75rem}
+#cheat section button{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;border:0;background:none;text-align:left;break-inside:avoid;padding:.35rem .4rem;white-space:normal}
+#cheat section button:hover{background:var(--soft)}#cheat code{font-family:var(--mono);font-variant-ligatures:none;color:var(--acc)}
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){#status[data-s=idle]{font-size:0;gap:0}.zoom button{padding-inline:.5rem}.zoom button:nth-child(2){min-width:3.3rem}}
 </style>
 </head>
 <body data-m="code">
@@ -167,7 +185,8 @@ button{touch-action:manipulation}
   <button id="restart" title="Start a fresh R session">Restart R</button>
   <span id="status" role="status" data-s="load">Loading R…</span>
   <span class="sp"></span>
-  <label><span>Text size</span><select id="tsize" aria-label="Text size" title="Text size"><option value="auto">Auto</option><option value="90">90 %</option><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option><option value="140">140 %</option><option value="160">160 %</option></select></label>
+  <button id="keysHelp" title="Keyboard shortcuts (or hold Ctrl)" aria-label="Keyboard shortcuts">?</button>
+  <span class="zoom" role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" title="Reset zoom"></button><button id="zIn" aria-label="Zoom in">+</button></span>
   <label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
   <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
@@ -179,7 +198,7 @@ button{touch-action:manipulation}
         <button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
       <div id="work"><div id="secs" hidden><ul id="slist" aria-label="Sections"></ul>
         <div id="sbar"><button id="sUp" title="Move section up" aria-label="Move section up">↑</button><button id="sDown" title="Move section down" aria-label="Move section down">↓</button><button id="sRun" title="Run this section">Run</button><button id="sAdd" title="Insert a section at the cursor">Add</button></div></div>
-        <div id="editor"></div></div>
+        <div id="editor"></div><div id="tip" role="status" hidden></div></div>
     </section>
   </div>
   <div class="sv" data-split="x"></div>
@@ -199,12 +218,13 @@ button{touch-action:manipulation}
       <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
-      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div id="plist"></div></div>
+      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="tidyAuto" style="flex:none;width:1.15rem;min-height:0;height:1.15rem">Load tidyverse when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
       <div class="body" id="data" hidden><div class="empty">Click a data frame under Environment, or run View(x)</div></div>
       <div class="body" id="helpT" hidden><form class="row" id="hform"><input id="hname" aria-label="Help topic" placeholder="lm"><button>Show help</button></form><div id="help"></div></div>
     </section>
   </div>
 </main>
+<div id="cheat" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden><div></div></div>
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd" hidden><input type="file" id="fUp" multiple hidden>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js" integrity="sha384-YbR2n4zUtdAz2YuqQsJFpjrgTl5SPEm0NG+y8/y3R63tAWTA3O7TOyIWyYYcqUqU" crossorigin="anonymous"></script>
@@ -239,10 +259,11 @@ $('scheme').onchange=()=>{setScheme();store.set('scheme',$('scheme').value)};
 const mq=q=>matchMedia(q),phone=mq('(max-width:700px)'),wide=mq('(min-width:2200px)'),upright=mq('(min-width:701px) and (max-width:1100px) and (orientation:portrait)'),touch=mq('(pointer:coarse)');
 // Text and spacing scale with the root font size. Auto enlarges both on very wide windows.
 let scale=1;
-const setSize=()=>{const v=$('tsize').value,k=v=='auto'?(innerWidth>=3000?1.35:innerWidth>=2200?1.1:1):v/100;if(k==scale)return;scale=k;document.documentElement.style.fontSize=16*k+'px';
-  if(cm){cm.refresh();con.refresh();relayout()}};
-$('tsize').value=store.get('tsize','auto');if(!$('tsize').value)$('tsize').value='auto';
-$('tsize').onchange=()=>{setSize();store.set('tsize',$('tsize').value)};
+let zoom=store.get('zoom',0); // percent, 0 = automatic
+const setSize=()=>{const k=zoom?zoom/100:innerWidth>=3000?1.35:innerWidth>=2200?1.1:1;$('zVal').textContent=Math.round(k*100)+' %';$('zOut').disabled=k<=.6;$('zIn').disabled=k>=2;
+  if(k==scale)return;scale=k;document.documentElement.style.fontSize=16*k+'px';if(cm){cm.refresh();con.refresh();relayout()}};
+const setZoom=z=>{zoom=z&&Math.max(60,Math.min(200,z));store.set('zoom',zoom);setSize()};
+$('zIn').onclick=()=>setZoom(Math.floor(scale*10+1.001)*10);$('zOut').onclick=()=>setZoom(Math.ceil(scale*10-1.001)*10);$('zVal').onclick=()=>setZoom(0);
 const view=v=>{document.body.dataset.m=v;for(const b of $('mnav').children)b.setAttribute('aria-pressed',b.dataset.v==v);if(v=='code')cm?.refresh();if(v=='con')$('con').scrollTop=1e9};
 let cm;setSize();addEventListener('resize',setSize);$('mnav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
 for(const s of document.querySelectorAll('[data-split]')){
@@ -292,8 +313,8 @@ CodeMirror.defineMode('rx',cfg=>{const b=CodeMirror.getMode(cfg,'r');return{...b
 let S=store.get('scripts',null);
 if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
 cm=CodeMirror($('editor'),{mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
-  extraKeys:{'Ctrl-Enter':()=>runLine(),'Cmd-Enter':()=>runLine(),'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
-   'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> '),
+  extraKeys:{'Ctrl-Enter':()=>{used('run');runLine()},'Cmd-Enter':()=>{used('run');runLine()},'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
+   'Alt--':c=>{c.replaceSelection(' <- ');used('assign')},'Shift-Ctrl-M':c=>pipe(c,'%>%'),'Shift-Cmd-M':c=>pipe(c,'%>%'),'Shift-Alt-M':c=>pipe(c,'|>'),
    'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
    Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
 const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'rx'));return docs.get(s)};
@@ -457,6 +478,19 @@ e$complete <- function(line) {
   n <- c(par, cols, x[o]); k <- c(rep("param", length(par)), rep("col", length(cols)), k[o])
   paste0(tok, e$FS, fun, "\x1d", paste(n, k, sep = e$FS, collapse = e$RS))
 }
+e$core <- c("dplyr", "readr", "forcats", "stringr", "ggplot2", "tibble", "lubridate", "tidyr", "purrr")
+e$tidy_list <- function() {
+  e$info <- suppressWarnings(utils::available.packages(contriburl = sprintf("%s/bin/emscripten/contrib/%s", sub("/$", "", getOption("webr_pkg_repos")[1]), sub("[.][^.]+$", "", as.character(getRversion())))))
+  if (!all(e$core %in% rownames(e$info))) return("")
+  d <- tools::package_dependencies(e$core, e$info, c("Depends", "Imports"), recursive = TRUE)
+  d <- unique(c(rev(unlist(d, use.names = FALSE)), e$core))
+  paste(d[!d %in% .packages(TRUE)], collapse = e$RS)
+}
+e$tidy_get <- function(p) { suppressWarnings(suppressMessages(webr::install(p, info = e$info, quiet = TRUE))); if (length(find.package(p, quiet = TRUE))) "ok" else "" }
+e$tidy_on <- function() {
+  for (p in e$core) suppressWarnings(suppressPackageStartupMessages(base::library(p, character.only = TRUE, warn.conflicts = FALSE)))
+  paste(paste(e$core, vapply(e$core, function(p) as.character(utils::packageVersion(p)), "")), collapse = ", ")
+}
 e$width <- function(n) { options(width = n); "" }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
 e$resize <- function(w, h) {
@@ -473,6 +507,21 @@ options(cli.num_colors = 256L, cli.hyperlink = FALSE, cli.dynamic = FALSE, devic
 try(webr::shim_install(), silent = TRUE)
 a <- attach(NULL, name = "tools:ide")
 assign(".ide", e, a)
+# library(tidyverse) attaches the core packages. The full bundle has dozens more, which would all be downloaded.
+# Packages that are missing are installed on first use.
+assign("library", function(package, help, ..., character.only = FALSE) {
+  if (missing(package)) { cl <- match.call(); cl[[1]] <- base::library; return(eval(cl, parent.frame())) }
+  p <- if (character.only) package else as.character(substitute(package))
+  if (!length(find.package(p, quiet = TRUE))) {
+    if (p == "tidyverse" && all(e$core %in% .packages(TRUE))) {
+      e$tidy_on()
+      message("tidyverse core packages attached. For the rest: webr::install(\"tidyverse\")")
+      return(invisible(.packages()))
+    }
+    webr::install(p)
+  }
+  base::library(p, character.only = TRUE, ...)
+}, a)
 for (n in c("q", "quit")) assign(n, function(...) message("Use the Restart R button to end the session"), a)
 if (!SAB) assign("readline", function(prompt = "") stop("readline() needs a cross-origin isolated page (see README)", call. = FALSE), a)
 })`;
@@ -482,6 +531,17 @@ const status=(s,t)=>{$('status').dataset.s=s;$('status').textContent=t};
 // Values go in as R variables, never pasted into code.
 const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
 function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').style.visibility=!ready||(b&&rawPrompt==null)?'hidden':'';markSec();if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready')}
+let tidying=false;
+async function tidyverse(my){
+  tidying=true;$('stop').lastChild.textContent='Skip';
+  try{status('busy','Loading tidyverse…');const l=(await call('.ide$tidy_list()')).split(RS);
+    if(!l[0]&&!(await call('paste(all(.ide$core %in% .packages(TRUE)))')).includes('TRUE'))throw Error('the package server cannot be reached');
+    for(let i=0;i<l.length;i++){if(my!=gen)return;if(!tidying){print('tidyverse skipped. Load it later with the button under Packages.','note');return}
+      if(!l[i])continue;status('busy',`Loading tidyverse ${i+1} / ${l.length}`);if(!await call('.ide$tidy_get(p)',{p:l[i]}))throw Error(l[i]+' could not be installed')}
+    if(my!=gen)return;const v=await call('.ide$tidy_on()');print('tidyverse loaded: '+v+'.\nfilter() and lag() are now the dplyr versions, use stats::filter() and stats::lag() for the others.','note');
+  }catch(e){if(my==gen)print('tidyverse was not loaded: '+(e?.message||e)+'. R works without it, and you can try again under Packages.','err')}
+  finally{if(my==gen){tidying=false;$('stop').lastChild.textContent='Stop';toEnd()}}
+}
 async function start(){
   const my=++gen;ready=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
   try{
@@ -495,7 +555,7 @@ async function start(){
     await w.evalRVoid(SETUP,{env:{SAB:sab}});
     if(my!=gen)return;
     ready=true;print(`R ${w.versionR} on webR ${w.version}. `+(sab?'':'Stop restarts the session here, see README for interrupt support.'),'note');
-    await size();await width();await refresh();setBusy(false);
+    await size();await width();await refresh();setBusy(true);if(store.get('tidy',true))await tidyverse(my);if(my!=gen)return;await refresh();setBusy(false);
   }catch(e){if(my!=gen)return;console.error(e);status('error','R could not start');print('Could not start R: '+(e?.message||e)+'\nThe first start needs an internet connection to webr.r-wasm.org.','err')}
 }
 
@@ -538,22 +598,23 @@ async function runCode(code){const r=await call('.ide$check(code)',{code});if(r=
 const syntax=m=>{print('Syntax error, nothing was run: '+m.replace(/^<text>:/,'line '),'err');toEnd()};
 const runAll=()=>{if(ready&&!busy&&cm.getValue().trim()){refocus=false;return runCode(cm.getValue())}};
 const install=n=>{if(ready&&!busy){view('con');send(`webr::install(c(${n.map(x=>JSON.stringify(x)).join(', ')}))`)}};
-function stop(){if(!ready||!busy)return;queue=[];
+function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];
   if(sab){webR.interrupt();return}
   if(confirm('This page cannot interrupt R, so stopping restarts the session. Variables and uploaded files are lost. Restart?'))restart()}
-function restart(){gen++;try{webR?.close()}catch{}print('R session restarted','note');start()}
-$('run').onclick=runLine;$('runAll').onclick=runAll;$('stop').onclick=stop;
+function restart(){gen++;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
+$('run').onclick=()=>{runLine();tip('run')};$('runAll').onclick=runAll;$('stop').onclick=stop;
 $('restart').onclick=()=>{if(!ready||confirm('Restart R? Variables and uploaded files are lost, your scripts are kept.'))restart()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
   if(c&&k=='s'){e.preventDefault();saveFile()}
   else if(e.ctrlKey&&k=='l'){e.preventDefault();clearCon()}
+  else if(c&&k=='.'){e.preventDefault();stop()}
   else if(k=='escape'&&busy&&!e.defaultPrevented&&!document.querySelector('.CodeMirror-hints,.CodeMirror-dialog'))stop()});
 
 /* ---------- console input ---------- */
 let hist=store.get('hist',[]),hi=hist.length;
 const con=CodeMirror($('inp'),{mode:'rx',theme:'ide',lineWrapping:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,scrollbarStyle:null,
   extraKeys:{Enter:()=>submit(),'Shift-Enter':'newlineAndIndent',Up:c=>older(c),Down:c=>newer(c),Esc:c=>{if(busy)return CodeMirror.Pass;pend=[];setPrompt('> ');setInp('')},
-   Tab:c=>{if(c.getValue().trim())hint(c,'tab')},'Ctrl-Space':c=>hint(c,'tab'),'Alt--':c=>c.replaceSelection(' <- '),'Shift-Ctrl-M':c=>c.replaceSelection(' |> '),'Shift-Cmd-M':c=>c.replaceSelection(' |> ')}});
+   Tab:c=>{if(c.getValue().trim())hint(c,'tab')},'Ctrl-Space':c=>hint(c,'tab'),'Alt--':c=>{c.replaceSelection(' <- ');used('assign')},'Shift-Ctrl-M':c=>pipe(c,'%>%'),'Shift-Cmd-M':c=>pipe(c,'%>%'),'Shift-Alt-M':c=>pipe(c,'|>')}});
 con.getInputField().setAttribute('aria-label','R console input');
 const setInp=v=>{con.setValue(v);con.setCursor(con.lineCount(),0)};
 con.on('changes',()=>{const c=$('con');if(c.scrollHeight-c.scrollTop-c.clientHeight<80)c.scrollTop=c.scrollHeight});
@@ -582,7 +643,7 @@ function context(c){
     for(const t of c.getLineTokens(l)){if(l==p.line&&t.start>=p.ch)break;if(t.type=='comment')continue;
       const x=l==p.line?t.string.slice(0,p.ch-t.start):t.string;b+=x;
       if(t.type!='string')for(const ch of x){if('([{'.includes(ch))d++;else if(')]}'.includes(ch))d--}}
-    if(l<p.line){b+=' ';if(d<=0){b=c==con?b:'';d=0}}
+    if(l<p.line){b+=' ';if(d<=0&&!/(%>%|\|>|\+)\s*$/.test(b)){b=c==con?b:'';d=0}}
   }
   return b}
 const HOF=/^(.*apply|Map|map\w*|walk\w*|Reduce|Filter|do\.call|match\.fun|aggregate|outer|help|args|body|formals|debug|undebug|example|methods|environment|is\.function|across)$/;
@@ -624,6 +685,30 @@ for(const c of [cm,con]){let t;c.on('change',(_,ch)=>{
     const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
     if(/(^|[^\w.])[A-Za-z.][\w.]+$|[\w.)\]`][$@][\w.]*$|\w::?:?\w*$|[(,]\s*[A-Za-z.]?$/.test(l))hint(c,'auto')},70)})}
 
+/* ---------- shortcuts ---------- */
+const apple=/Mac|iPad|iPhone/.test(navigator.platform),K=(...k)=>k.map(x=>apple?({Ctrl:'⌘',Shift:'⇧',Alt:'⌥',Enter:'↩'})[x]||x:x).join(apple?' ':'+');
+function pipe(c,p){const at=c.getCursor(),l=c.getLine(at.line).slice(0,at.ch);used('pipe');if(/(%>%|\|>)\s*$/.test(l))return;c.replaceSelection((/\s$|^$/.test(l)?'':' ')+p+' ')}
+const ins=t=>()=>{const c=active();c.focus();c.replaceSelection(t)};
+const SHORT=[['Write',[['Pipe','%>%',K('Ctrl','Shift','M'),()=>{const c=active();c.focus();pipe(c,'%>%')}],['Base R pipe','|>',K('Shift','Alt','M'),()=>{const c=active();c.focus();pipe(c,'|>')}],['Assign','<-',K('Alt','−'),ins(' <- ')],['Accept or ask for a suggestion','','Tab',()=>{active().focus();press('Tab')}],['Comment on or off','#',K('Ctrl','/'),()=>{cm.focus();cm.toggleComment()}],['Search','',K('Ctrl','F'),()=>{cm.focus();cm.execCommand('find')}]]],
+ ['Run',[['Statement or selection','',K('Ctrl','Enter'),()=>runLine()],['Whole script','',K('Ctrl','Shift','Enter'),()=>runAll()],['Stop','',K('Ctrl','.'),()=>stop()],['Clear the console','','Ctrl'+(apple?' ':'+')+'L',()=>clearCon()],['Save the script','',K('Ctrl','S'),()=>saveFile()]]],
+ ['tidyverse, inserted at the cursor',[['Keep rows','filter()','',ins('filter()')],['Pick columns','select()','',ins('select()')],['Add columns','mutate()','',ins('mutate()')],['Summary per group','.by','',ins('summarise(mean = mean(x), .by = group)')],['Wide to long','pivot_longer()','',ins('pivot_longer(cols = everything())')],['Plot','ggplot()','',ins('ggplot(data, aes(x, y)) +\n  geom_point()')]]]];
+function cheat(on){$('cheat').hidden=!on;if(!on||$('cheat').firstChild.childElementCount)return;
+  $('cheat').firstChild.append(...SHORT.flatMap(([h,rows])=>[el('h2',{textContent:h}),el('section',{},...rows.map(([t,code,k,f])=>el('button',{onclick:()=>{cheat(false);f()}},el('span',{},t+' ',el('code',{textContent:code})),k?el('kbd',{textContent:k}):'')))]))}
+$('keysHelp').onclick=()=>cheat(true);$('cheat').onclick=e=>e.target==$('cheat')&&cheat(false);
+// Holding Ctrl (or Cmd on a Mac) alone shows the list until the key is released. iPadOS has its own list on Cmd.
+{let t,held=false;const off=()=>{clearTimeout(t);if(held){held=false;cheat(false)}};
+  addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cheat').hidden){e.preventDefault();e.stopPropagation();cheat(false);return}
+    clearTimeout(t);if(e.repeat&&held)return;if((e.key=='Control'||e.key=='Meta'&&apple&&!touch.matches)&&!e.shiftKey&&!e.altKey){if(!e.repeat&&$('cheat').hidden)t=setTimeout(()=>{held=true;cheat(true)},900)}else off()},true);
+  addEventListener('keyup',off,true);addEventListener('blur',off);addEventListener('pointerdown',()=>clearTimeout(t),true)}
+// Tips appear when something is typed or clicked the long way: once per session, three times in all, never again once the shortcut is used.
+const TIPS={pipe:[K('Ctrl','Shift','M'),'inserts the pipe %>%'],assign:[K('Alt','−'),'inserts <-'],run:[K('Ctrl','Enter'),'runs the current statement']};
+let tips=store.get('tips',{}),tipT;const told=new Set;
+function used(n){tips[n]=9;store.set('tips',tips);if($('tip').dataset.n==n)$('tip').hidden=true}
+function tip(n){if(told.has(n)||(tips[n]||0)>=3||document.body.classList.contains('kb')||n=='run'&&touch.matches)return;told.add(n);tips[n]=(tips[n]||0)+1;store.set('tips',tips);
+  const t=$('tip');t.dataset.n=n;t.replaceChildren(el('kbd',{textContent:TIPS[n][0]}),el('span',{textContent:TIPS[n][1]}),el('button',{textContent:'×',title:'Do not show this again',ariaLabel:'Do not show this again',onclick:()=>{used(n)}}));t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,7000)}
+cm.on('change',(c,ch)=>{if(ch.origin!='+input')return;const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
+  if(/(%>%|\|>)$/.test(l)||/\b(filter|select|mutate|summari[sz]e|group_by|arrange|count|left_join|pivot_longer|pivot_wider)\($/.test(l)&&!/%>%|\|>/.test(l+(c.getLine(p.line-1)||'')))tip('pipe');else if(/[\w.]\s*<-$/.test(l))tip('assign')});
+
 /* ---------- tablet ---------- */
 if(touch.matches)$('fOpen').removeAttribute('accept'); // iPadOS greys out .R files otherwise
 for(const [c,f] of [[cm,'code'],[con,'con']]){
@@ -632,9 +717,16 @@ for(const [c,f] of [[cm,'code'],[con,'con']]){
   c.on('beforeChange',(_,ch)=>{if(!touch.matches||ch.origin!='+input')return;const t=ch.text.map(x=>x.replace(/[“”„]/g,'"').replace(/[‘’‚]/g,"'").replace(/—/g,'--').replace(/–/g,'-'));if(t.join()!=ch.text.join())ch.update(null,null,t)})}
 const active=()=>document.body.dataset.f=='con'?con:cm;
 const press=k=>{const c=active(),f=c.getOption('extraKeys')[k];const w=c.state.completionActive?.widget;if(k=='Tab'&&w)return w.pick();if(typeof f=='function')f(c)};
-const KEYS=[['Console',()=>{const c=active()==con?cm:con;document.body.dataset.f=c==con?'con':'code';view(c==con?'con':'code');c.refresh();c.focus()}],['Run',c=>c==con?submit():runLine()],['Tab',()=>press('Tab')],['<-',' <- '],['|>',' |> '],['(',c=>{c.replaceSelection('()',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],[')',')'],['"',c=>{c.replaceSelection('""',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['$','$'],['=',' = '],['~',' ~ '],[',',', '],['[',c=>{c.replaceSelection('[]',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['{',c=>{c.replaceSelection('{}',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['#','# '],['←',c=>c.execCommand('goCharLeft')],['→',c=>c.execCommand('goCharRight')],['Undo',c=>c.undo()]];
+const KEYS=[['Console',()=>{const c=active()==con?cm:con;document.body.dataset.f=c==con?'con':'code';view(c==con?'con':'code');c.refresh();c.focus()}],['Run',c=>c==con?submit():runLine()],['Tab',()=>press('Tab')],['<-',' <- '],['%>%',' %>% '],['|>',' |> '],['(',c=>{c.replaceSelection('()',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],[')',')'],['"',c=>{c.replaceSelection('""',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['$','$'],['=',' = '],['~',' ~ '],[',',', '],['[',c=>{c.replaceSelection('[]',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['{',c=>{c.replaceSelection('{}',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['#','# '],['←',c=>c.execCommand('goCharLeft')],['→',c=>c.execCommand('goCharRight')],['Undo',c=>c.undo()]];
 $('keys').append(...KEYS.map(([t,f])=>el('button',{textContent:t,className:t=='Run'?'pri':'',onclick:()=>{const c=active();if(typeof f=='string')c.replaceSelection(f,null,'+input');else f(c);active().focus()}})));
 $('keys').onpointerdown=$('keys').onmousedown=e=>e.preventDefault(); // keeps the keyboard open
+// Safari would drag the whole page when a finger moves over something that cannot scroll.
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)return e.preventDefault();
+  for(let n=e.target;n&&n!=document.body;n=n.parentElement){if(n.closest?.('#inp'))n=$('con');
+    const o=getComputedStyle(n);if(/auto|scroll/.test(o.overflowY)&&n.scrollHeight>n.clientHeight+1||/auto|scroll/.test(o.overflowX)&&n.scrollWidth>n.clientWidth+1)return}
+  e.preventDefault()},{passive:false});
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
 const vv=self.visualViewport;
 if(vv){const fitKb=()=>{if(vv.scale>1.01)return;const kb=touch.matches&&vv.height<innerHeight*.78;
     if(kb)document.documentElement.style.setProperty('--vh',vv.height+'px');else document.documentElement.style.removeProperty('--vh');
@@ -700,6 +792,8 @@ for(const [t,f] of [['dragover',e=>{if(e.dataTransfer.types.includes('Files')){e
 async function listPkgs(){if(!ready||busy)return;const r=(await call('.ide$pkgs()')).split(RS).map(x=>x.split(FS));
   $('plist').replaceChildren(table(['Package','Version',''],r.map(([n,v,l])=>[n,v,l?'loaded':link('Load',()=>send(`library(${n})`))])))}
 $('pform').onsubmit=e=>{e.preventDefault();const n=$('pname').value.split(/[\s,]+/).filter(x=>/^[A-Za-z][\w.]*$/.test(x));if(n.length)install(n)};
+$('tidyAuto').checked=store.get('tidy',true);$('tidyAuto').onchange=e=>store.set('tidy',e.target.checked);
+$('tidyNow').onclick=async()=>{if(!ready||busy)return;const g=gen;setBusy(true);await tidyverse(g);if(g!=gen)return;await refresh();setBusy(false);listPkgs()};
 $('hform').onsubmit=e=>{e.preventDefault();const t=$('hname').value.trim();if(t)send(`help(${JSON.stringify(t)})`)};
 function showData(d){const o=d.data||{},k=Object.keys(o),n=Math.max(0,...k.map(c=>o[c].values?.length||0)),m=Math.min(n,1000);
   const rows=Array.from({length:m},(_,i)=>[String(i+1),...k.map(c=>String(o[c].values[i]??'NA'))]);

@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R IDE</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="R IDE">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" integrity="sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/dialog/dialog.css" integrity="sha384-md19vSE9P4AgqWc2VTrqi+l5aPSvW1m6Fojz+kEpMvFCgZfSY7TB8vcUp6o6ncKU" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/hint/show-hint.css" integrity="sha384-kRjsHewXHC/tDWR5ARIYrr4L9IxbrrwQK6SDeJhyeC1zxtq7P9RYvyBp/H8lah6U" crossorigin="anonymous">
 <style>
 :root{color-scheme:light;--bg:#e9ebee;--pane:#fff;--bar:#f5f6f8;--line:#d5d9df;--ink:#1c2127;--dim:#5d6773;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
- --warn:#a04a00;--sh:0 1px 2px #1c21270f;--c1:#b3261e;--c2:#23713d;--c3:#8a5a00;--c4:#1c5fb0;--c5:#8a2f8f;--c6:#0b6e78;--mono:"Cascadia Mono",ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",monospace;--x:54%;--y:46%}
+ --warn:#a04a00;--sh:0 1px 2px #1c21270f;--c1:#b3261e;--c2:#23713d;--c3:#8a5a00;--c4:#1c5fb0;--c5:#8a2f8f;--c6:#0b6e78;--mono:"Cascadia Mono",ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",monospace;--x:54%;--y:46%;--p:56%;--xp:37%;--yp:36%}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1114;--pane:#181b1f;--bar:#20242a;--line:#323840;--ink:#e3e7ec;--dim:#98a3b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--warn:#f0b27a;--sh:none;--c1:#ff9088;--c2:#85d19c;--c3:#e6c36a;--c4:#7db4f5;--c5:#d9a1e6;--c6:#73d0d8}
 /* Code colour schemes: keyword, string, number, comment, function, argument, operator, three bracket levels, editor ground */
 :root{--kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#65707b;--fn:#1c5fb0;--arg:#7a5200;--op:#4a5561;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
@@ -28,49 +31,49 @@
 :root[data-theme=dark][data-code=plain]{--kw:var(--ink);--str:var(--ink);--num:var(--ink);--com:#8f9aa7;--fn:var(--ink);--arg:var(--ink);--op:var(--ink);--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;height:var(--vh,100dvh);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:0.875rem/1.45 system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
-button,select{background:var(--pane);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+button,select{background:var(--pane);border:1px solid var(--line);border-radius:0.375rem;padding:0.25rem 0.625rem;cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 button.flat{border-color:transparent;background:none}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px;flex-wrap:wrap;background:var(--pane);border-bottom:1px solid var(--line)}
-header button{display:inline-flex;align-items:center;gap:6px}header svg{width:12px;height:12px;fill:currentColor;flex:none}
-header label{display:flex;align-items:center;gap:6px;color:var(--dim)}header select{color:var(--ink);padding:4px 6px}
-header h1{font-size:15px;margin:0 6px 0 0}
+header{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;margin-bottom:0.5rem;flex-wrap:wrap;background:var(--pane);border-bottom:1px solid var(--line)}
+header button{display:inline-flex;align-items:center;gap:0.375rem}header svg{width:0.75rem;height:0.75rem;fill:currentColor;flex:none}
+header label{display:flex;align-items:center;gap:0.375rem;color:var(--dim)}header select{color:var(--ink);padding:0.25rem 0.375rem}
+header h1{font-size:0.9375rem;margin:0 0.375rem 0 0}
 header .sp{flex:1}
-#status{color:var(--dim);display:flex;align-items:center;gap:7px}
-#status{margin-right:6px}#status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}
+#status{color:var(--dim);display:flex;align-items:center;gap:0.4375rem}
+#status{margin-right:0.375rem}#status::before{content:"";width:0.5625rem;height:0.5625rem;border-radius:50%;background:var(--warn)}
 #status[data-s=idle]::before{background:var(--ok)}#status[data-s=error]::before{background:var(--err)}
-main{flex:1;min-height:0;display:flex;padding:0 8px 8px}
+main{flex:1;min-height:0;display:flex;padding:0 0.5rem 0.5rem}
 .col{display:flex;flex-direction:column;min-height:0}
 #left{flex:0 0 var(--x)}#right{flex:1}
-.pane{background:var(--pane);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:0.625rem;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
 #pCon{flex:0 0 var(--y)}
-.bar{display:flex;align-items:center;gap:4px;background:var(--bar);border-bottom:1px solid var(--line);padding:4px 6px;min-height:39px;flex:none}
-.bar b{font-weight:600;padding:0 6px}.bar .sp{flex:1}
-.sv{flex:0 0 8px;cursor:col-resize;touch-action:none}.sh{flex:0 0 8px;cursor:row-resize;touch-action:none}
-.sv,.sh{position:relative}.sv::after,.sh::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--line)}.sv::after{width:3px;height:36px}.sh::after{height:3px;width:36px}.sv:hover::after,.sh:hover::after{background:var(--acc)}
+.bar{display:flex;align-items:center;gap:0.25rem;background:var(--bar);border-bottom:1px solid var(--line);padding:0.25rem 0.375rem;min-height:2.4375rem;flex:none}
+.bar b{font-weight:600;padding:0 0.375rem}.bar .sp{flex:1}
+.sv{flex:0 0 0.5rem;cursor:col-resize;touch-action:none}.sh{flex:0 0 0.5rem;cursor:row-resize;touch-action:none}
+.sv,.sh{position:relative}.sv::after,.sh::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--line)}.sv::after{width:3px;height:2.25rem}.sh::after{height:3px;width:2.25rem}.sv:hover::after,.sh:hover::after{background:var(--acc)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
 .tabs>*{flex:none}
 .tab{border-color:transparent;background:none;color:var(--dim)}
 .tab[aria-selected=true]{background:var(--pane);border-color:var(--line);color:var(--ink);font-weight:600}
 .body{flex:1;min-height:0;overflow:auto}
 #work{flex:1;min-height:0;display:flex}#editor{flex:1;min-height:0;position:relative}
-#secs{flex:0 0 210px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bar)}
-#slist{flex:1;overflow:auto;margin:0;padding:6px;list-style:none;position:relative}
-#slist li{display:flex;align-items:center;border-radius:6px;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+#secs{flex:0 0 13.125rem;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bar)}
+#slist{flex:1;overflow:auto;margin:0;padding:0.375rem;list-style:none;position:relative}
+#slist li{display:flex;align-items:center;border-radius:0.375rem;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
 #slist li:hover{background:var(--soft)}#slist li.cur{background:var(--pane);border-color:var(--line);font-weight:600}
 #slist li.drag{opacity:.45}#slist.on li{cursor:grabbing}
 #slist li.before::before,#slist li.after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--acc)}#slist li.before::before{top:-3px}#slist li.after::after{bottom:-3px}
-.grip{touch-action:none;color:var(--dim);padding:6px 4px;font-size:12px}
-#slist li button{flex:1;border:0;background:none;text-align:left;padding:5px 4px;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;cursor:inherit}
-#sbar{display:flex;gap:4px;padding:6px;border-top:1px solid var(--line)}#sbar button{flex:1;padding:4px 2px}
+.grip{touch-action:none;color:var(--dim);padding:0.375rem 0.25rem;font-size:0.75rem}
+#slist li button{flex:1;border:0;background:none;text-align:left;padding:0.3125rem 0.25rem;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;cursor:inherit}
+#sbar{display:flex;gap:0.25rem;padding:0.375rem;border-top:1px solid var(--line)}#sbar button{flex:1;padding:0.25rem 2px}
 button[aria-pressed=true]:not(#mnav *){background:var(--soft);border-color:var(--acc)}
 .CodeMirror,#pCon,#help,table{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
-.CodeMirror{height:100%;background:var(--pane);color:var(--ink);font:13.5px/1.55 var(--mono)}
+.CodeMirror{height:100%;background:var(--pane);color:var(--ink);font:0.8438rem/1.55 var(--mono)}
 .CodeMirror-gutters{background:var(--pane);border-right:1px solid var(--line)}
 .CodeMirror-linenumber{color:var(--dim)}.CodeMirror-cursor{border-color:var(--ink)}
 .CodeMirror-activeline-background{background:var(--bar)}
@@ -81,41 +84,77 @@ button[aria-pressed=true]:not(#mnav *){background:var(--soft);border-color:var(-
 #editor .CodeMirror,#editor .CodeMirror-gutters{background:var(--ebg)}#editor .CodeMirror-activeline-background{background:var(--eg)}
 div.CodeMirror span.CodeMirror-matchingbracket{color:var(--ink);background:var(--soft);outline:1px solid var(--acc)}
 .CodeMirror-dialog{background:var(--bar);color:var(--ink)}
-.CodeMirror-hints{z-index:20;background:var(--pane);border-color:var(--line);font:13px/1.5 var(--mono)}
+.CodeMirror-hints{z-index:20;background:var(--pane);border-color:var(--line);font:0.8125rem/1.5 var(--mono)}
 .CodeMirror-hint{color:var(--ink)}li.CodeMirror-hint-active{background:var(--acc);color:var(--acc-ink)}
-#pCon{font:13px/1.5 var(--mono)}#pCon .bar{font:14px system-ui,sans-serif}
-#con{padding:8px 10px;cursor:text;scrollbar-gutter:stable}
+#pCon{font:0.8125rem/1.5 var(--mono)}#pCon .bar{font:0.875rem system-ui,sans-serif}
+#con{padding:0.5rem 0.625rem;cursor:text;scrollbar-gutter:stable}
 #out>div{tab-size:8;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
 #out .in{color:var(--acc)}#out .err{color:var(--err)}#out .note{color:var(--dim)}
-#out button{font:13px system-ui,sans-serif;padding:2px 8px;margin:2px 0}
-#cin{display:flex;gap:8px}#prompt{color:var(--acc);white-space:pre}
+#out button{font:0.8125rem system-ui,sans-serif;padding:2px 0.5rem;margin:2px 0}
+#cin{display:flex;gap:0.5rem}#prompt{color:var(--acc);white-space:pre}
 #inp{flex:1}
 #inp .CodeMirror{height:auto;background:none;font:inherit}#inp .CodeMirror-lines,#inp pre.CodeMirror-line{padding:0}
-.CodeMirror-hints{max-height:15em;min-width:230px;border-radius:6px;box-shadow:0 4px 14px #0003}
-.CodeMirror-hint{display:flex;gap:18px;justify-content:space-between;max-width:none;padding:1px 18px 1px 8px}
-.CodeMirror-hint small{color:var(--dim);font:12px/1.7 system-ui,sans-serif}.CodeMirror-hint-active small{color:inherit}
-#plotT{display:flex;flex-direction:column;overflow:hidden}#pbar{padding:3px 8px;border-bottom:1px solid var(--line)}#pbar .sp{flex:1}
+.CodeMirror-hints{max-height:15em;min-width:14.375rem;border-radius:0.375rem;box-shadow:0 0.25rem 0.875rem #0003}
+.CodeMirror-hint{display:flex;gap:1.125rem;justify-content:space-between;max-width:none;padding:1px 1.125rem 1px 0.5rem}
+.CodeMirror-hint small{color:var(--dim);font:0.75rem/1.7 system-ui,sans-serif}.CodeMirror-hint-active small{color:inherit}
+#plotT{display:flex;flex-direction:column;overflow:hidden}#pbar{padding:3px 0.5rem;border-bottom:1px solid var(--line)}#pbar .sp{flex:1}
 #plot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;background:var(--pane)}
 #plot canvas{max-width:100%;max-height:100%;background:#fff}
-.empty{color:var(--dim);padding:16px;text-align:center}
-table{border-collapse:collapse;font:13px/1.45 var(--mono);width:100%}
-th,td{text-align:left;padding:4px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.empty{color:var(--dim);padding:1rem;text-align:center}
+table{border-collapse:collapse;font:0.8125rem/1.45 var(--mono);width:100%}
+th,td{text-align:left;padding:0.25rem 0.625rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{position:sticky;top:0;background:var(--bar);font-weight:600}
 #data td,#data th{white-space:nowrap}
 #env td:last-child{overflow-wrap:anywhere;color:var(--dim)}
-td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc)}
-.row{display:flex;gap:6px;padding:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1 1 140px;background:var(--pane);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
-#help{font:13px/1.5 var(--mono);white-space:pre-wrap;padding:10px}
+td button{padding:1px 0.4375rem}td:first-child>button{margin-left:-8px;color:var(--acc)}
+.row{display:flex;gap:0.375rem;padding:0.5rem;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 8.75rem;background:var(--pane);border:1px solid var(--line);border-radius:0.375rem;padding:0.25rem 0.5rem}
+#help{font:0.8125rem/1.5 var(--mono);white-space:pre-wrap;padding:0.625rem}
 .drop{outline:3px dashed var(--acc);outline-offset:-6px}
 #mnav{display:none}
-@media(max-width:800px){
- #mnav{display:flex;gap:4px;padding:0 8px 8px}#mnav button{flex:1;min-height:40px}
+button{touch-action:manipulation}
+#keys{display:none}#mnav{display:none}
+/* Between a phone and a laptop: labels go, controls stay */
+@media(max-width:1300px){header label span{display:none}#secs{flex-basis:11rem}}
+/* 4K and other very wide windows: plot stays visible beside the other tabs */
+.wide{display:none}
+@media(min-width:2200px){
+ #pMore{display:grid;grid-template:auto minmax(0,1fr)/var(--p) .5rem minmax(0,1fr)}
+ #pMore>.bar{grid-area:1/3}#pMore>.body{grid-area:2/3}#pMore>.wide{display:block;grid-area:1/2/3/3;background:var(--bar)}
+ #pMore>#plotT,#pMore>#plotT[hidden]{display:flex!important;grid-area:1/1/3/2}
+ #tools [data-t=plotT]{display:none}#pbar{min-height:2.45rem;background:var(--bar)}#secs{flex-basis:16rem}
+}
+/* Upright tablet: code, console and plot below each other at full width */
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
+ header{gap:.35rem}header h1{display:none}header button{padding-inline:.55rem}header select{width:5.4rem}
+ main{flex-direction:column}#left{flex:0 0 var(--xp)}#pCon{flex:0 0 var(--yp)}
+ main>.sv{cursor:row-resize}main>.sv::after{width:2.25rem;height:3px}
+}
+/* Phone, or a narrow Split View window: one pane at a time */
+@media(max-width:700px){
+ #mnav{display:flex;gap:.25rem;padding:0 .5rem .5rem}#mnav button{flex:1;min-height:2.5rem}
  #mnav button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
  header h1,.sv,.sh{display:none}main,.col{display:contents}
- .pane{display:none;margin:0 8px 8px;flex:1 1 0!important}
+ .pane{display:none;margin:0 .5rem .5rem;flex:1 1 0!important}
  body[data-m=code] #pCode,body[data-m=con] #pCon,body[data-m=more] #pMore{display:flex}
- .CodeMirror,#pCon{font-size:16px}#secs{flex-basis:46%}.grip{padding:10px 8px}header label span{display:none}
+ #secs{flex-basis:46%}
+}
+/* Touch */
+@media(pointer:coarse){
+ button,select,.row input{min-height:2.75rem}input,select,.CodeMirror{font-size:1rem}#pCon{font-size:.9375rem}#inp .CodeMirror{font-size:1rem}
+ .bar{padding:2px .375rem}header{padding:.375rem .75rem}.tab{padding-inline:.7rem}
+ main>.sv,.sh,.wide{flex-basis:1rem}
+ .sv::before,.sh::before{content:"";position:absolute;inset:-.375rem;z-index:3}
+ .grip{padding:.7rem .5rem;font-size:1rem}.CodeMirror-hint{padding:.5rem 1.1rem .5rem .6rem}.CodeMirror-hints{max-height:17em}
+ td button{padding:.25rem .5rem}#pbar{padding:0 .5rem}
+ /* On-screen keyboard open: the pane being typed in gets the room */
+ body.kb #keys{display:flex;gap:.3rem;padding:.3rem .5rem;overflow-x:auto;background:var(--bar);border-top:1px solid var(--line);flex:none}
+ #keys button{flex:1 0 auto;min-width:2.75rem;font-family:var(--mono);font-variant-ligatures:none}
+ body.kb #pMore,body.kb .sh{display:none}body.kb #pCon{flex:1}body.kb main{padding-bottom:.25rem}
+ body.kb header,body.kb #mnav{display:none}
+}
+@media(pointer:coarse) and (max-width:1100px) and (orientation:portrait){
+ body.kb main>.sv,body.kb[data-f=code] #right,body.kb[data-f=con] #left{display:none}body.kb #left{flex:1}
 }
 </style>
 </head>
@@ -128,8 +167,9 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
   <button id="restart" title="Start a fresh R session">Restart R</button>
   <span id="status" role="status" data-s="load">Loading R…</span>
   <span class="sp"></span>
-  <label><span>Code colours</span><select id="scheme" aria-label="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
-  <label><span>Appearance</span><select id="theme" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label><span>Text size</span><select id="tsize" aria-label="Text size" title="Text size"><option value="auto">Auto</option><option value="90">90 %</option><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option><option value="140">140 %</option><option value="160">160 %</option></select></label>
+  <label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
+  <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
@@ -156,6 +196,7 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
       <div class="body" id="plotT">
         <div class="row" id="pbar" hidden><button class="flat" id="prev" aria-label="Previous plot">←</button><span id="pn"></span><button class="flat" id="next" aria-label="Next plot">→</button><span class="sp"></span><button class="flat" id="png">Save PNG</button><button class="flat" id="delPlot">Remove</button></div>
         <div id="plot"><div class="empty">Plots appear here</div></div></div>
+      <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
       <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div id="plist"></div></div>
@@ -164,6 +205,7 @@ td button{padding:1px 7px}td:first-child>button{margin-left:-8px;color:var(--acc
     </section>
   </div>
 </main>
+<div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd" hidden><input type="file" id="fUp" multiple hidden>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js" integrity="sha384-YbR2n4zUtdAz2YuqQsJFpjrgTl5SPEm0NG+y8/y3R63tAWTA3O7TOyIWyYYcqUqU" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/r/r.js" integrity="sha384-7qo8ux8UCvkArfgLZW2nORbAfdvv341VLCBVsZJ/ceB2C+WoqSGonnNN9VfuNi54" crossorigin="anonymous"></script>
@@ -194,14 +236,24 @@ $('theme').onchange=()=>{setTheme();store.set('appearance',$('theme').value)};
 const setScheme=()=>document.documentElement.dataset.code=$('scheme').value;
 $('scheme').value=store.get('scheme','standard');if(!$('scheme').value)$('scheme').value='standard';setScheme();
 $('scheme').onchange=()=>{setScheme();store.set('scheme',$('scheme').value)};
+const mq=q=>matchMedia(q),phone=mq('(max-width:700px)'),wide=mq('(min-width:2200px)'),upright=mq('(min-width:701px) and (max-width:1100px) and (orientation:portrait)'),touch=mq('(pointer:coarse)');
+// Text and spacing scale with the root font size. Auto enlarges both on very wide windows.
+let scale=1;
+const setSize=()=>{const v=$('tsize').value,k=v=='auto'?(innerWidth>=3000?1.35:innerWidth>=2200?1.1:1):v/100;if(k==scale)return;scale=k;document.documentElement.style.fontSize=16*k+'px';
+  if(cm){cm.refresh();con.refresh();relayout()}};
+$('tsize').value=store.get('tsize','auto');if(!$('tsize').value)$('tsize').value='auto';
+$('tsize').onchange=()=>{setSize();store.set('tsize',$('tsize').value)};
 const view=v=>{document.body.dataset.m=v;for(const b of $('mnav').children)b.setAttribute('aria-pressed',b.dataset.v==v);if(v=='code')cm?.refresh();if(v=='con')$('con').scrollTop=1e9};
-let cm;$('mnav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
+let cm;setSize();addEventListener('resize',setSize);$('mnav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
 for(const s of document.querySelectorAll('[data-split]')){
-  const k=s.dataset.split,saved=store.get('split.'+k);if(saved)document.documentElement.style.setProperty('--'+k,saved);
-  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);s.onpointermove=m=>{const r=s.parentNode.getBoundingClientRect(),f=k=='x'?(m.clientX-r.left)/r.width:(m.clientY-r.top)/r.height,v=(Math.min(.85,Math.max(.15,f))*100).toFixed(1)+'%';document.documentElement.style.setProperty('--'+k,v);store.set('split.'+k,v);cm.refresh()}};
+  const k=s.dataset.split;for(const n of [k,k+'p']){const v=store.get('split.'+n);if(v)document.documentElement.style.setProperty('--'+n,v)}
+  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);const col=upright.matches,name=col&&k!='p'?k+'p':k;s.onpointermove=m=>{const r=s.parentNode.getBoundingClientRect(),f=k=='p'||k=='x'&&!col?(m.clientX-r.left)/r.width:(m.clientY-r.top)/r.height,v=(Math.min(.85,Math.max(.15,f))*100).toFixed(1)+'%';document.documentElement.style.setProperty('--'+name,v);store.set('split.'+name,v);cm.refresh()}};
   s.onpointerup=s.onpointercancel=()=>{s.onpointermove=null};
+  s.ondblclick=()=>{const n=upright.matches&&k!='p'?k+'p':k;document.documentElement.style.removeProperty('--'+n);store.set('split.'+n,null);cm.refresh()};s.title='Drag to resize, double-click to reset';
 }
-const tool=t=>{for(const b of $('tools').children){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}if(t=='pkgs')listPkgs();if(t=='plotT')drawPlot()};
+let curTool='';
+const tool=t=>{if(wide.matches&&t=='plotT'){drawPlot();if(curTool&&curTool!='plotT')return;t='env'}curTool=t;for(const b of $('tools').children){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}if(t=='pkgs')listPkgs();if(t=='plotT')drawPlot()};
+wide.addEventListener('change',()=>tool(wide.matches&&curTool=='plotT'?'env':curTool));
 $('tools').onclick=e=>e.target.dataset.t&&tool(e.target.dataset.t);
 
 /* ---------- scripts and editor ---------- */
@@ -267,8 +319,8 @@ function readSecs(){const out=[],n=cm.lineCount();
   out.forEach((s,i)=>{const j=out.findIndex((t,k)=>k>i&&t.level<=s.level);s.next=j<0?out.length:j;s.end=j<0?n:out[j].line});return out}
 const curSec=()=>{const l=cm.getCursor().line;return secs.findLastIndex(s=>s.line<=l)};
 function drawSecs(){if($('secs').hidden)return;secs=readSecs();const top=Math.min(...secs.map(s=>s.level));
-  $('slist').replaceChildren(...(secs.length?secs.map((s,i)=>{const li=el('li',{},el('span',{className:'grip',textContent:'⠿',ariaHidden:'true'}),el('button',{textContent:s.title,title:s.title,onclick:()=>{cm.setCursor(s.line,0);cm.scrollIntoView({line:s.line,ch:0},0);cm.scrollTo(null,cm.heightAtLine(s.line,'local')-6);if(innerWidth>800)cm.focus()}}));
-    li.style.paddingLeft=(s.level-top)*14+'px';li.dataset.i=i;return li}):[el('div',{className:'empty',textContent:'No sections yet. Press Add, or end a comment with four dashes: # Load data ----'})]));markSec()}
+  $('slist').replaceChildren(...(secs.length?secs.map((s,i)=>{const li=el('li',{},el('span',{className:'grip',textContent:'⠿',ariaHidden:'true'}),el('button',{textContent:s.title,title:s.title,onclick:()=>{cm.setCursor(s.line,0);cm.scrollIntoView({line:s.line,ch:0},0);cm.scrollTo(null,cm.heightAtLine(s.line,'local')-6);if(!touch.matches)cm.focus()}}));
+    li.style.paddingLeft=(s.level-top)*.875+'rem';li.dataset.i=i;return li}):[el('div',{className:'empty',textContent:'No sections yet. Press Add, or end a comment with four dashes: # Load data ----'})]));markSec()}
 const prevSib=i=>{for(let k=i-1;k>=0&&secs[k].level>=secs[i].level;k--)if(secs[k].level==secs[i].level)return k;return-1};
 function markSec(){if($('secs').hidden)return;const i=curSec();[...$('slist').children].forEach((e,k)=>e.classList.toggle('cur',k==i));
   $('sUp').disabled=i<0||prevSib(i)<0;$('sDown').disabled=i<0||secs[i].next>=secs.length||secs[secs[i].next].level!=secs[i].level;$('sRun').disabled=i<0||!ready||busy}
@@ -284,8 +336,9 @@ $('sUp').onclick=()=>{const i=curSec();moveSec(i,prevSib(i))};
 $('sDown').onclick=()=>{const i=curSec();moveSec(i,secs[secs[i].next].next)};
 $('sRun').onclick=()=>{const s=secs[curSec()];if(s&&ready&&!busy){refocus=false;runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))}};
 $('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';cm.replaceRange(gap+'# New section ----\n'+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:2},{line:l,ch:13});cm.focus()};
+const secKey=()=>innerWidth>1300?'secs':'secsSmall';
 const showSecs=b=>{$('secs').hidden=!b;$('sTog').setAttribute('aria-pressed',b);drawSecs();cm.refresh()};
-$('sTog').onclick=()=>{showSecs($('secs').hidden);store.set('secs',!$('secs').hidden)};
+$('sTog').onclick=()=>{showSecs($('secs').hidden);store.set(secKey(),!$('secs').hidden)};
 let secT;const laterSecs=()=>{clearTimeout(secT);secT=setTimeout(drawSecs,150)};
 cm.on('change',laterSecs);cm.on('swapDoc',laterSecs);cm.on('cursorActivity',()=>{if(cm.operation)requestAnimationFrame(markSec)});
 {const L=$('slist');let d=null;
@@ -455,7 +508,7 @@ function onMsg(m){
   else if(m.type=='prompt')onPrompt(m.data);
 }
 async function onPrompt(p){
-  sgr={};
+  sgr={};if(plots.some(c=>!c.width)){plots=plots.filter(c=>c.width);pi=plots.length-1;drawPlot()}
   if(failed&&queue.length){queue=[];print('Stopped at the error. The remaining lines were not run.','note')}
   failed=false;
   if(queue.length){feed(p);return}
@@ -465,7 +518,7 @@ async function onPrompt(p){
 }
 let refocus=false;
 function feed(p){const l=queue.shift();print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
-function send(code){if(!ready||busy)return;if(innerWidth<=800)view('con');queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
+function send(code){if(!ready||busy)return;if(phone.matches)view('con');queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
 const setPrompt=p=>$('prompt').textContent=p.trimEnd();
 
 /* ---------- running code ---------- */
@@ -571,6 +624,24 @@ for(const c of [cm,con]){let t;c.on('change',(_,ch)=>{
     const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
     if(/(^|[^\w.])[A-Za-z.][\w.]+$|[\w.)\]`][$@][\w.]*$|\w::?:?\w*$|[(,]\s*[A-Za-z.]?$/.test(l))hint(c,'auto')},70)})}
 
+/* ---------- tablet ---------- */
+if(touch.matches)$('fOpen').removeAttribute('accept'); // iPadOS greys out .R files otherwise
+for(const [c,f] of [[cm,'code'],[con,'con']]){
+  c.on('focus',()=>{document.body.dataset.f=f;$('keys').firstChild.textContent=f=='con'?'Code':'Console'});
+  // The on-screen keyboard turns quotes and dashes into typographic ones, which R does not accept.
+  c.on('beforeChange',(_,ch)=>{if(!touch.matches||ch.origin!='+input')return;const t=ch.text.map(x=>x.replace(/[“”„]/g,'"').replace(/[‘’‚]/g,"'").replace(/—/g,'--').replace(/–/g,'-'));if(t.join()!=ch.text.join())ch.update(null,null,t)})}
+const active=()=>document.body.dataset.f=='con'?con:cm;
+const press=k=>{const c=active(),f=c.getOption('extraKeys')[k];const w=c.state.completionActive?.widget;if(k=='Tab'&&w)return w.pick();if(typeof f=='function')f(c)};
+const KEYS=[['Console',()=>{const c=active()==con?cm:con;document.body.dataset.f=c==con?'con':'code';view(c==con?'con':'code');c.refresh();c.focus()}],['Run',c=>c==con?submit():runLine()],['Tab',()=>press('Tab')],['<-',' <- '],['|>',' |> '],['(',c=>{c.replaceSelection('()',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],[')',')'],['"',c=>{c.replaceSelection('""',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['$','$'],['=',' = '],['~',' ~ '],[',',', '],['[',c=>{c.replaceSelection('[]',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['{',c=>{c.replaceSelection('{}',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['#','# '],['←',c=>c.execCommand('goCharLeft')],['→',c=>c.execCommand('goCharRight')],['Undo',c=>c.undo()]];
+$('keys').append(...KEYS.map(([t,f])=>el('button',{textContent:t,className:t=='Run'?'pri':'',onclick:()=>{const c=active();if(typeof f=='string')c.replaceSelection(f,null,'+input');else f(c);active().focus()}})));
+$('keys').onpointerdown=$('keys').onmousedown=e=>e.preventDefault(); // keeps the keyboard open
+const vv=self.visualViewport;
+if(vv){const fitKb=()=>{if(vv.scale>1.01)return;const kb=touch.matches&&vv.height<innerHeight*.78;
+    if(kb)document.documentElement.style.setProperty('--vh',vv.height+'px');else document.documentElement.style.removeProperty('--vh');
+    if(kb!=document.body.classList.contains('kb')){document.body.classList.toggle('kb',kb);cm.refresh();con.refresh()}
+    if(kb){scrollTo(0,0);if(document.body.dataset.f=='con')toEnd();else cm.scrollIntoView(null,20)}};
+  vv.addEventListener('resize',fitKb);vv.addEventListener('scroll',()=>{if(document.body.classList.contains('kb'))scrollTo(0,0)})}
+
 /* ---------- plots ---------- */
 let plots=[],pi=-1,replacing=false,rt;
 function onCanvas(d){
@@ -588,17 +659,21 @@ $('prev').onclick=()=>{pi--;drawPlot()};$('next').onclick=()=>{pi++;drawPlot()};
 $('png').onclick=()=>plots[pi].toBlob(b=>download(b,`plot-${pi+1}.png`));
 $('delPlot').onclick=()=>{const last=pi==plots.length-1;plots.splice(pi,1);pi=Math.min(pi,plots.length-1);drawPlot();if(last&&ready&&!busy)webR.evalRVoid('grDevices::graphics.off()')};
 // Redraws the current plot when the pane changes size.
-async function size(){const r=$('plot').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h;
+async function size(){const r=$('plot').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h+'@'+scale;
   if(!ready||w<80||h<80)return;
   if(k==size.done&&size.gen==gen)return;size.done=k;size.gen=gen;
-  replacing=plots.length>0;const y=await call('.ide$resize(w,h)',{w:Math.max(w,240),h:Math.max(h,200)});if(y!='yes')replacing=false;else setTimeout(()=>replacing=false,300)}
-new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(function f(){if(busy&&ready)rt=setTimeout(f,500);else size()},300)}).observe($('plot'));
+  const f=Math.max(1,300*scale/h,340*scale/w)/scale; // small panes get smaller text, or R reports that margins are too large
+  replacing=plots.length>0;const y=await call('.ide$resize(w,h)',{w:Math.round(w*f),h:Math.round(h*f)});if(y!='yes')replacing=false;else setTimeout(()=>replacing=false,300)}
+const laterSize=()=>{clearTimeout(rt);rt=setTimeout(function f(){if(busy&&ready)rt=setTimeout(f,500);else size()},300)};
+new ResizeObserver(laterSize).observe($('plot'));
 
 // R wraps its output at the width of the console, so tables stay aligned.
 let wt,cols=0,colGen=0;const probe=el('span',{textContent:'0'.repeat(50)});probe.style.cssText='position:absolute;visibility:hidden;white-space:pre';$('con').append(probe);
 async function width(){const cw=probe.getBoundingClientRect().width/50,n=Math.max(40,Math.min(200,Math.floor(($('con').clientWidth-21)/cw)));
   if(!ready||!cw||n==cols&&colGen==gen)return;cols=n;colGen=gen;await call('.ide$width(n)',{n})}
-new ResizeObserver(()=>{clearTimeout(wt);wt=setTimeout(function f(){if(busy&&ready)wt=setTimeout(f,300);else width()},200)}).observe($('con'));
+const laterWidth=()=>{clearTimeout(wt);wt=setTimeout(function f(){if(busy&&ready)wt=setTimeout(f,300);else width()},200)};
+new ResizeObserver(laterWidth).observe($('con'));
+const relayout=()=>{laterSize();laterWidth()};
 
 /* ---------- environment, files, packages, data, help ---------- */
 const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{textContent:h})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},c))))));
@@ -611,7 +686,7 @@ async function refresh(){
   $('wd').textContent=wd;
   $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|csv|tsv|txt)$/i.test(n)?link(n,()=>useFile(n,wd),/\.r$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
     s=='dir'?'':el('span',{},link('Download',async()=>download(new Blob([await webR.FS.readFile(wd+'/'+n)]),n)),link('Delete',async()=>{if(!busy&&confirm(`Delete "${n}" from the R session?`)){await webR.FS.unlink(wd+'/'+n);refresh()}}))])):el('div',{className:'empty',textContent:'No files. Upload or drop files here, they stay in this browser.'}));
-  if(h){$('help').textContent=h;tool('helpT');$('helpT').scrollTop=0;if(innerWidth<=800)view('more')}
+  if(h){$('help').textContent=h;tool('helpT');$('helpT').scrollTop=0;if(phone.matches)view('more')}
 }
 async function useFile(n,wd){
   if(/\.r$/i.test(n))return addScript(n,new TextDecoder().decode(await webR.FS.readFile(wd+'/'+n)));
@@ -628,9 +703,9 @@ $('pform').onsubmit=e=>{e.preventDefault();const n=$('pname').value.split(/[\s,]
 $('hform').onsubmit=e=>{e.preventDefault();const t=$('hname').value.trim();if(t)send(`help(${JSON.stringify(t)})`)};
 function showData(d){const o=d.data||{},k=Object.keys(o),n=Math.max(0,...k.map(c=>o[c].values?.length||0)),m=Math.min(n,1000);
   const rows=Array.from({length:m},(_,i)=>[String(i+1),...k.map(c=>String(o[c].values[i]??'NA'))]);
-  $('data').replaceChildren(el('div',{className:'row',textContent:`${d.title||'Data'}: ${n} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')}),table(['',...k],rows));tool('data');if(innerWidth<=800)view('more')}
+  $('data').replaceChildren(el('div',{className:'row',textContent:`${d.title||'Data'}: ${n} rows, ${k.length} columns`+(n>m?`, first ${m} shown`:'')}),table(['',...k],rows));tool('data');if(phone.matches)view('more')}
 
-tool('plotT');view('code');showSecs(store.get('secs',innerWidth>800));start();
+tool('plotT');view('code');showSecs(store.get(secKey(),innerWidth>1300));start();
 window.ide={cm,con,get busy(){return busy},get ready(){return ready}};
 }
 </script>

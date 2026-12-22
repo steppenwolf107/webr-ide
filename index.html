@@ -198,6 +198,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
 @media(pointer:coarse) and (min-width:701px) and (max-width:1100px) and (orientation:portrait){
  header{gap:.4rem;padding-inline:.5rem}header button{padding-inline:.5rem}header select{width:5.6rem;padding:0 1.4rem 0 .5rem;background-position:right .45rem center}.zoom button:nth-child(2){min-width:3.4rem}
 }
+#out .in{padding-left:4ch;text-indent:-4ch}#con.nowrap #out{width:max-content;min-width:100%}#con.nowrap #out>div{white-space:pre}
 </style>
 </head>
 <body data-m="code">
@@ -219,7 +220,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
   <div class="col" id="left">
     <section class="pane" id="pCode" aria-label="Code">
       <div class="bar"><button class="flat" id="sTog" aria-pressed="false" title="Show or hide the section list">Sections</button><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script" aria-label="New script">+</button><span class="sp"></span>
-        <button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
+        <button class="flat" id="wrap" aria-pressed="true" title="Wrap long lines in the script and the console">Wrap</button><button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
       <div id="work"><div id="secs" hidden><ul id="slist" aria-label="Sections"></ul>
         <div id="sbar"><button id="sUp" title="Move section up" aria-label="Move section up">↑</button><button id="sDown" title="Move section down" aria-label="Move section down">↓</button><button id="sRun" title="Run this section">Run</button><button id="sAdd" title="Insert a section at the cursor">Add</button></div></div>
         <div id="editor"></div><div id="tip" role="status" hidden></div></div>
@@ -336,11 +337,16 @@ CodeMirror.defineMode('rx',cfg=>{const b=CodeMirror.getMode(cfg,'r');return{...b
     return k}}});
 let S=store.get('scripts',null);
 if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
-cm=CodeMirror($('editor'),{mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
+cm=CodeMirror($('editor'),{lineWrapping:store.get('wrap',true),mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
   extraKeys:{'Ctrl-Enter':()=>{used('run');runLine()},'Cmd-Enter':()=>{used('run');runLine()},'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
    'Alt--':c=>{c.replaceSelection(' <- ');used('assign')},'Shift-Ctrl-M':c=>pipe(c,'%>%'),'Shift-Cmd-M':c=>pipe(c,'%>%'),'Shift-Alt-M':c=>pipe(c,'|>'),
    'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
    Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
+// Wrapped lines continue slightly indented below their own start.
+cm.on('renderLine',(c,line,e)=>{if(!c.getOption('lineWrapping'))return;const w=c.defaultCharWidth(),n=Math.min(CodeMirror.countColumn(line.text,null,2)+2,Math.floor(c.getScrollInfo().clientWidth/w*.4));
+  e.style.textIndent=-n*w+'px';e.style.paddingLeft=n*w+4+'px'});
+const setWrap=on=>{cm.setOption('lineWrapping',on);$('wrap').setAttribute('aria-pressed',on);$('con').classList.toggle('nowrap',!on);cm.refresh()};
+$('wrap').onclick=()=>{const on=!cm.getOption('lineWrapping');setWrap(on);store.set('wrap',on)};setWrap(store.get('wrap',true));
 const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'rx'));return docs.get(s)};
 const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();store.set('scripts',S)};
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);

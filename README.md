@@ -12,7 +12,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 
 ## What it does
 
-- **Code**: several scripts, R highlighting, suggestions while you type, search, open and save `.R` files. Scripts are kept in the browser's local storage.
+- **Code**: several scripts, R highlighting, suggestions while you type, search, open and save `.R` files. Long lines wrap in the script and the console, the Wrap button turns that off. Scripts are kept in the browser's local storage.
 - **Sections**: press Sections to list them. Write a comment that ends in four dashes, `# Load data ----`, to start one, and `## Clean ----` for a subsection. Drag a section, or use the arrows, to move it with its subsections. Ctrl+Z undoes the move.
 - **Colours**: seven code colour schemes. The appearance follows the system's light or dark setting unless you choose one.
 - **Screens**: very wide windows (4K) show the plot beside the other tabs and use larger text. An upright iPad stacks code, console and plot. Touch devices get larger targets and a row of R symbols above the on-screen keyboard. The − and + buttons change the zoom.

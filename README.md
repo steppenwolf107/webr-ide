@@ -8,6 +8,8 @@ Open `index.html`, or run `python3 serve.py` and go to <http://localhost:8000>. 
 
 On an iPad, open the page from a web address. The Files app only previews a local HTML file and does not run it. Put `apple-touch-icon.png` in the same folder, then use Share > Add to Home Screen in Safari to get the full screen and the icon.
 
+On Android, open the page in Chrome and choose Add to Home screen > Install. This needs `manifest.webmanifest` and the `icon-*.png` files in the same folder.
+
 An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`repo.r-wasm.org`) and the editor (`cdn.jsdelivr.net`).
 
 ## What it does

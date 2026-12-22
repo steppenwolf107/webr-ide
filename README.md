@@ -1,0 +1,51 @@
+# webr-ide
+
+An R IDE in a single HTML file. R 4.6 runs in the browser through [webR](https://docs.r-wasm.org/webr/latest/), so there is no R installation and no R server. Your code and data stay in the browser.
+
+## Start
+
+Open `index.html`, or run `python3 serve.py` and go to <http://localhost:8000>. The second way also lets you interrupt running code and use `readline()`.
+
+An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`repo.r-wasm.org`) and the editor (`cdn.jsdelivr.net`).
+
+## What it does
+
+- **Code**: several scripts, R highlighting, completion, search, open and save `.R` files. Scripts are kept in the browser's local storage.
+- **Console**: a real R session with history, multi-line input and completion.
+- **Plot**: history of the last 40 plots, redraw on resize, PNG export.
+- **Workspace**: environment, files (upload, download, import), packages, data viewer, R help.
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Enter | Run the current statement or selection |
+| Ctrl+Shift+Enter | Run the whole script |
+| Tab, Ctrl+Space | Complete |
+| Alt+- / Ctrl+Shift+M | Insert `<-` / `\|>` |
+| Ctrl+/ | Toggle comment |
+| Ctrl+F | Search in the script |
+| Ctrl+S | Download the script |
+| Ctrl+L | Clear the console |
+| Esc | Stop |
+
+On a Mac, Cmd works in place of Ctrl, except for Ctrl+Space and Ctrl+L.
+
+A script stops at the first error, and a script with a syntax error is not started.
+
+## Hosting
+
+Any static web server works. To interrupt R without restarting the session, the server must use HTTPS (or localhost) and send these two headers. For nginx:
+
+```nginx
+add_header Cross-Origin-Opener-Policy  "same-origin"  always;
+add_header Cross-Origin-Embedder-Policy "require-corp" always;
+```
+
+GitHub Pages cannot send them. The IDE works there, but Stop restarts R.
+
+To host webR yourself, change `WEBR_URL` in `index.html`.
+
+## Limits
+
+- Variables and uploaded files are lost on reload. Scripts are kept.
+- Only packages built for webR can be installed. Packages that compile code at run time, such as `rstan` and `brms`, do not work.
+- R is slower than on the desktop and has less memory.

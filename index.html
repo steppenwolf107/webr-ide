@@ -720,9 +720,9 @@ function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy',
 function restart(){if(!lib){saveS();return location.reload()}gen++;ahead=[];lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
 $('run').onclick=()=>{runLine();tip('run')};$('runAll').onclick=runAll;$('stop').onclick=stop;
 $('restart').onclick=()=>{if(!ready||confirm('Restart R? Variables and uploaded files are lost, your scripts are kept.'))restart()};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=(e.ctrlKey||e.metaKey&&apple)&&!e.altKey; // not the Windows key, not AltGr
   if(c&&k=='s'){e.preventDefault();saveFile()}
-  else if(e.ctrlKey&&k=='l'){e.preventDefault();clearCon()}
+  else if(c&&e.ctrlKey&&k=='l'){e.preventDefault();clearCon()}
   else if(c&&k=='.'){e.preventDefault();stop()}
   else if(k=='escape'&&busy&&!e.defaultPrevented&&!document.querySelector('.CodeMirror-hints,.CodeMirror-dialog'))stop()});
 
@@ -818,7 +818,8 @@ $('keysHelp').onclick=()=>cheat(true);$('cheat').onclick=e=>e.target==$('cheat')
 // Holding Ctrl (or Cmd on a Mac) alone shows the list until the key is released. iPadOS has its own list on Cmd.
 {let t,held=false;const off=()=>{clearTimeout(t);if(held){held=false;cheat(false)}};
   addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cheat').hidden){e.preventDefault();e.stopPropagation();cheat(false);return}
-    clearTimeout(t);if(e.repeat&&held)return;if((e.key=='Control'||e.key=='Meta'&&apple&&!touch.matches)&&!e.shiftKey&&!e.altKey){if(!e.repeat&&$('cheat').hidden)t=setTimeout(()=>{held=true;cheat(true)},900)}else off()},true);
+    // Windows repeats keydown while Ctrl is held, a Mac does not
+    if(e.repeat&&(e.key=='Control'||e.key=='Meta'))return;clearTimeout(t);if((e.key=='Control'||e.key=='Meta'&&apple&&!touch.matches)&&!e.shiftKey&&!e.altKey){if($('cheat').hidden)t=setTimeout(()=>{held=true;cheat(true)},900)}else off()},true);
   addEventListener('keyup',off,true);addEventListener('blur',off);for(const x of ['pointerdown','wheel'])addEventListener(x,()=>clearTimeout(t),{capture:true,passive:true})}
 // Tips appear when something is typed or clicked the long way: once per session, three times in all, never again once the shortcut is used.
 const TIPS={pipe:[K('Ctrl','Shift','M'),'inserts the pipe %>%'],assign:[K('Alt','−'),'inserts <-'],run:[K('Ctrl','Enter'),'runs the current statement']};

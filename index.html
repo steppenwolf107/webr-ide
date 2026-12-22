@@ -225,9 +225,9 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 .compact #menuBtn{display:inline-flex;flex:none;width:var(--h);padding:0;margin-left:auto;order:2}.compact #menuBtn svg{width:1.125rem;height:1.125rem}
 #menuBtn[aria-expanded=true]{background:var(--soft);border-color:var(--acc)}
 #menu{position:absolute;right:.5rem;top:calc(100% + .25rem);z-index:20;width:min(21rem,calc(100% - 1rem));max-height:calc(var(--vh,100vh) - 5rem);overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0005}
-#menu>div{display:flex;gap:.5rem;padding:.625rem}#menu>div+div{border-top:1px solid var(--line)}
+#menu>div{display:flex;gap:.5rem;padding:.625rem}#menu>div:not(:last-child){border-bottom:1px solid var(--line)}#menu>div:not(:has(>:not([hidden]))){display:none}
 #menu>div>button{flex:1 1 0}#menu button.flat:not([aria-pressed=true]){border-color:var(--line)}
-#menu>div:nth-child(2){flex-direction:column}#menu label{justify-content:space-between}#menu label span{display:inline;flex:none}#menu select{flex:0 1 12rem}
+#menu>div:nth-child(3){flex-direction:column}#menu label{justify-content:space-between}#menu label span{display:inline;flex:none}#menu select{flex:0 1 12rem}
 #menu .zoom button{flex:1}
 #menu #keysHelp::after{content:"Shortcuts"}#menu #keysHelp span{display:none}
 .compact .tabs{scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}
@@ -236,6 +236,22 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
  #mnav button{border:0;border-radius:0;background:none;color:var(--dim)}#mnav button+button{border-left:1px solid var(--line)}
  #mnav button[aria-pressed=true]{background:var(--soft);color:var(--acc);font-weight:600}
 }
+/* Quarto and R Markdown */
+.cm-s-ide .cm-fence{color:var(--dim)}.cm-s-ide .cm-chunkopt{color:var(--arg);font-style:italic}.cm-s-ide .cm-mdhead{font-weight:700;color:var(--fn)}.cm-s-ide .cm-mdbold{font-weight:700}
+.CodeMirror-line .runc{font:.8125rem/1.3 system-ui,sans-serif;height:auto;min-width:0;min-height:0;padding:.05rem .5rem;margin-left:.75rem;border-radius:5px;color:var(--acc);background:var(--pane);text-indent:0;vertical-align:baseline}
+.inchunk{background:color-mix(in srgb,var(--soft) 35%,transparent)}
+@media(pointer:coarse){.CodeMirror-line .runc{padding:.35rem .8rem;margin-block:.15rem}}
+#newm{position:fixed;z-index:25;display:flex;flex-direction:column;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:.25rem;box-shadow:0 12px 40px #0005}#newm button{border:0;background:none;text-align:left}#newm button:hover{background:var(--soft)}
+#rep{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;padding:1rem;background:#0006}#rep>div{display:flex;flex-direction:column;width:min(62rem,100%);background:var(--pane);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#rep iframe{flex:1;border:0;background:#fff;width:100%}#rep .bar{padding:.375rem .5rem;gap:.5rem}#rep .bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){#rep{padding:0}#rep>div{border:0;border-radius:0}}
+/* Arguments of the current call, and syntax errors */
+#assist{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--bar);border-top:1px solid var(--line);padding:.3rem .75rem;font:.8125rem/1.45 var(--mono);max-height:4.6em;overflow:auto;color:var(--dim)}
+#assist b{color:var(--ink)}#assist i{font-style:normal;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#assist.bad{color:var(--err);cursor:pointer;font-family:system-ui,sans-serif}
+.lintmark{text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:3px;background:color-mix(in srgb,var(--err) 12%,transparent)}
+.lintline .CodeMirror-linenumber{color:var(--pane);background:var(--err);border-radius:3px}
+#editor .CodeMirror-lines{padding-bottom:3.5rem}#tip{bottom:3.6rem!important}
 </style>
 </head>
 <body data-m="code">
@@ -253,17 +269,18 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
   <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <button id="menuBtn" aria-label="More" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 12 12"><circle cx="6" cy="1.6" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="6" cy="10.4" r="1.3"/></svg></button>
   <div id="load" aria-hidden="true"></div>
-  <div id="menu" role="group" aria-label="More" hidden><div></div><div></div><div></div></div>
+  <div id="menu" role="group" aria-label="More" hidden><div></div><div></div><div></div><div></div></div>
 </header>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
   <div class="col" id="left">
     <section class="pane" id="pCode" aria-label="Code">
-      <div class="bar"><button class="flat" id="sTog" aria-pressed="false" title="Show or hide the section list">Sections</button><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script" aria-label="New script">+</button><span class="sp"></span>
+      <div class="bar"><button class="flat" id="sTog" aria-pressed="false" title="Show or hide the section list">Sections</button><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script or document" aria-label="New script or document" aria-haspopup="true" aria-expanded="false">+</button><span class="sp"></span>
+        <button class="flat" id="chunk" title="Insert an R chunk (Ctrl+Alt+I)" hidden>Chunk</button><button class="flat" id="report" title="Run the document and show it as a report" hidden>Report</button>
         <button class="flat" id="wrap" aria-pressed="true" title="Wrap long lines in the script and the console">Wrap</button><button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
       <div id="work"><div id="secs" hidden><ul id="slist" aria-label="Sections"></ul>
         <div id="sbar"><button id="sUp" title="Move section up" aria-label="Move section up">↑</button><button id="sDown" title="Move section down" aria-label="Move section down">↓</button><button id="sRun" title="Run this section">Run</button><button id="sAdd" title="Insert a section at the cursor">Add</button></div></div>
-        <div id="editor"></div><div id="tip" role="status" hidden></div></div>
+        <div id="editor"></div><div id="tip" role="status" hidden></div><div id="assist" hidden></div></div>
     </section>
   </div>
   <div class="sv" data-split="x"></div>
@@ -290,8 +307,10 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
   </div>
 </main>
 <div id="cheat" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden><div></div></div>
+<div id="newm" role="menu" hidden><button role="menuitem">R script</button><button role="menuitem">Quarto document</button></div>
+<div id="rep" role="dialog" aria-modal="true" aria-label="Report" hidden><div><div class="bar"><b></b><span class="sp"></span><button id="repSave" class="pri">Save HTML</button><button id="repClose">Close</button></div><iframe sandbox="allow-same-origin allow-popups" title="Report"></iframe></div></div>
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
-<input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd" hidden><input type="file" id="fUp" multiple hidden>
+<input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd,.rmd,.qmd,.md" hidden><input type="file" id="fUp" multiple hidden>
 <script>
 // The service worker keeps R on the device and makes Stop work on GitHub Pages. The headers it adds only count after a reload, so the very first visit loads twice.
 window.swReady=(async()=>{try{
@@ -306,13 +325,13 @@ window.swReady=(async()=>{try{
 }catch(e){console.warn('No service worker:',e)}})();
 // Phone: one row of run controls, everything else in the menu. Runs before the libraries load, so the layout does not jump.
 {const g=i=>document.getElementById(i),q=matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)'),m=g('menu'),b=g('menuBtn'),lab=i=>g(i).parentNode,
-  groups=[[g('open'),g('save'),g('wrap')],[document.querySelector('.zoom'),lab('scheme'),lab('theme')],[g('restart'),g('keysHelp')]],
+  groups=[[g('report'),g('chunk')],[g('open'),g('save'),g('wrap')],[document.querySelector('.zoom'),lab('scheme'),lab('theme')],[g('restart'),g('keysHelp')]],
   home=new Map(groups.flat().map(n=>{const c=document.createComment('');n.before(c);return[n,c]})),
   open=on=>{m.hidden=!on;b.setAttribute('aria-expanded',on)},
   lay=()=>{document.body.classList.toggle('compact',q.matches);open(false);groups.forEach((l,i)=>l.forEach(n=>q.matches?m.children[i].append(n):home.get(n).after(n)))};
  lay();q.addEventListener('change',lay);
  b.onclick=()=>open(m.hidden);
- m.addEventListener('click',e=>{if(e.target.closest('#open,#save,#restart,#keysHelp'))open(false)});
+ m.addEventListener('click',e=>{if(e.target.closest('#open,#save,#restart,#keysHelp,#report,#chunk'))open(false)});
  addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))open(false)},true);
  addEventListener('keydown',e=>{if(e.key=='Escape'&&!m.hidden){e.preventDefault();e.stopImmediatePropagation();open(false);b.focus()}},true)}
 </script>
@@ -405,28 +424,108 @@ CodeMirror.defineMode('rx',cfg=>{const b=CodeMirror.getMode(cfg,'r');return{...b
     if(k==null&&/^[)\]}]$/.test(w)){s.p=s.p.slice(0,-1);return'br'+(s.p.length%3+1)}
     if(k=='variable'||k=='builtin'){if(st.match(/^\s*\(/,false))return'fcall';if(s.p.endsWith('(')&&st.match(/^\s*=(?!=)/,false))return'argname'}
     return k}}});
+// Quarto and R Markdown: R highlighting inside the chunks, light Markdown highlighting around them.
+const FENCE=/^\s*(`{3,}|~{3,})\s*(?:\{\s*([\w-]+)([^}]*)\})?/,isMd=n=>/\.(r|q)?md$/i.test(n),RLANG=/^(r|webr-r)$/i,modeOf=n=>isMd(n)?'rmd':'rx';
+CodeMirror.defineMode('rmd',cfg=>{const rx=CodeMirror.getMode(cfg,'rx');return{
+  startState:()=>({m:'',r:null,q:'',first:true}),copyState:s=>({...s,r:s.r&&CodeMirror.copyState(rx,s.r)}),
+  innerMode:s=>s.m=='r'&&s.r?{state:s.r,mode:rx}:undefined,
+  indent:(s,t,l)=>s.m=='r'&&rx.indent?rx.indent(s.r,t,l):CodeMirror.Pass,
+  token(st,s){
+    if(st.sol()){const l=st.string,f=l.match(FENCE);
+      if(s.first){s.first=false;if(/^---\s*$/.test(l)){s.m='yaml';st.skipToEnd();return'fence'}}
+      else if(s.m=='yaml'){if(/^(---|\.\.\.)\s*$/.test(l)){s.m='';st.skipToEnd();return'fence'}}
+      if((s.m=='r'||s.m=='code')&&f&&!f[2]&&f[1].startsWith(s.q)&&!l.slice(l.indexOf(f[1])+f[1].length).trim()){s.m='';s.r=null;st.skipToEnd();return'fence'}
+      if(!s.m&&f){s.q=f[1];s.m=RLANG.test(f[2]||'')?'r':'code';if(s.m=='r')s.r=CodeMirror.startState(rx);st.skipToEnd();return'fence'}
+      if(s.m=='r'&&/^\s*#\|/.test(l)){st.skipToEnd();return'comment chunkopt'}
+      if(!s.m&&/^#{1,6}\s/.test(l)){st.skipToEnd();return'mdhead sect'}}
+    if(s.m=='r')return rx.token(st,s.r);
+    if(s.m=='code'){st.skipToEnd();return'string'}
+    if(s.m=='yaml'){if(st.sol()&&st.match(/^\s*[\w-]+(?=\s*:)/))return'argname';st.next();st.eatWhile(/[^#]/);return null}
+    if(st.match(/^`[^`]+`/))return'string';if(st.match(/^\*\*[^*]+\*\*/))return'mdbold';if(st.match(/^\$\$?[^$]+\$\$?/))return'number';
+    st.next();st.eatWhile(/[^`*$]/);return null}}});
 let S=store.get('scripts',null);
 if(!S?.list?.length)S={cur:0,list:[{name:'script.R',code:SAMPLE}]};
 cm=CodeMirror($('editor'),{lineWrapping:store.get('wrap',true),mode:'rx',theme:'ide',lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:2,tabSize:2,
   extraKeys:{'Ctrl-Enter':()=>{used('run');runLine()},'Cmd-Enter':()=>{used('run');runLine()},'Shift-Ctrl-Enter':()=>runAll(),'Shift-Cmd-Enter':()=>runAll(),
    'Alt--':c=>{c.replaceSelection(' <- ');used('assign')},'Shift-Ctrl-M':c=>pipe(c,'%>%'),'Shift-Cmd-M':c=>pipe(c,'%>%'),'Shift-Alt-M':c=>pipe(c,'|>'),
    'Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Shift-Ctrl-C':'toggleComment','Shift-Cmd-C':'toggleComment','Shift-Ctrl-7':'toggleComment','Shift-Cmd-7':'toggleComment','Ctrl-Space':c=>hint(c,'tab'),
-   Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
+   'Ctrl-Alt-I':()=>md()&&addChunk(),'Cmd-Alt-I':()=>md()&&addChunk(),
+   Tab:c=>{if(c.somethingSelected())return c.execCommand('indentMore');if(!rAt(c.getCursor().line))return c.replaceSelection('  ');const p=c.getCursor();/[\w.$@:(,"'/][ ]?$/.test(c.getLine(p.line).slice(0,p.ch))&&/\S/.test(c.getLine(p.line).slice(0,p.ch))?hint(c,'tab'):c.replaceSelection('  ')},'Shift-Tab':'indentLess'}});
 // Wrapped lines continue slightly indented below their own start.
 cm.on('renderLine',(c,line,e)=>{if(!c.getOption('lineWrapping'))return;const w=c.defaultCharWidth(),n=Math.min(CodeMirror.countColumn(line.text,null,2)+2,Math.floor(c.getScrollInfo().clientWidth/w*.4));
   e.style.textIndent=-n*w+'px';e.style.paddingLeft=n*w+4+'px'});
 const setWrap=on=>{cm.setOption('lineWrapping',on);$('wrap').setAttribute('aria-pressed',on);$('con').classList.toggle('nowrap',!on);cm.refresh()};
 $('wrap').onclick=()=>{const on=!cm.getOption('lineWrapping');setWrap(on);store.set('wrap',on)};setWrap(store.get('wrap',true));
-const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,'rx'));return docs.get(s)};
+const docs=new Map(),doc=s=>{if(!docs.has(s))docs.set(s,CodeMirror.Doc(s.code,modeOf(s.name)));return docs.get(s)};
 const saveS=()=>{for(const s of S.list)if(docs.has(s))s.code=docs.get(s).getValue();if(!store.set('scripts',S)&&!saveS.told){saveS.told=true;print('Your scripts can no longer be stored in this browser (storage full or blocked). Use Save to keep them.','err')}};
 // A second window with the IDE would otherwise overwrite these scripts with its older copy.
 addEventListener('storage',e=>{if(e.key!='ride.scripts'||!e.newValue||document.hasFocus())return;const n=store.get('scripts',null);if(!n?.list?.length)return;clearTimeout(saveT);S=n;docs.clear();S.cur=Math.min(S.cur,S.list.length-1);cm.swapDoc(doc(S.list[S.cur]));tabs()});
+/* ---------- Quarto and R Markdown in the editor ---------- */
+const md=()=>isMd(S.list[S.cur].name);
+// Code blocks of the document. open and close are the lines of the fences, r marks R code.
+function chunks(){const out=[],n=cm.lineCount();let k=null;
+  for(let i=0;i<n;i++){const l=cm.getLine(i),f=l.match(FENCE);if(!f)continue;
+    if(!k)k={open:i,q:f[1],r:RLANG.test(f[2]||''),opts:f[3]||''};
+    else if(!f[2]&&f[1].startsWith(k.q)&&!l.trim().slice(f[1].length)){k.close=i;out.push(k);k=null}}
+  if(k){k.close=n;out.push(k)}
+  return out}
+const lines=(a,b)=>{const o=[];for(let i=a;i<b;i++)o.push(cm.getLine(i));return o.join('\n')};
+const chunkCode=k=>lines(k.open+1,k.close);
+const rChunks=()=>chunks().filter(k=>k.r);
+const chunkOff=k=>/\beval\s*=\s*F(ALSE)?\b/.test(k.opts)||/^\s*#\|\s*eval:\s*(false|no)\b/im.test(chunkCode(k));
+const chunkAt=l=>rChunks().find(k=>l>k.open&&l<k.close);
+const rAt=l=>!md()||!!chunkAt(l);
+// The R code of the document, all other lines empty, so line numbers stay the same
+const rText=()=>{if(!md())return cm.getValue();const o=Array(cm.lineCount()).fill('');for(const k of rChunks())for(let i=k.open+1;i<k.close;i++)o[i]=cm.getLine(i);return o.join('\n')};
+let chunkT,chunkMarks=[];
+const laterChunks=()=>{clearTimeout(chunkT);chunkT=setTimeout(drawChunks,120)};
+// A Run button at the end of every ```{r} line
+function drawChunks(){const want=md()?rChunks():[],have=new Map();
+  cm.operation(()=>{
+    for(const m of chunkMarks){const p=m.doc==cm.getDoc()&&m.find();if(p&&!have.has(p.line)&&want.some(k=>k.open==p.line&&p.ch==cm.getLine(p.line).length))have.set(p.line,m);else m.clear()}
+    chunkMarks=want.map(k=>have.get(k.open)||(()=>{const b=el('button',{className:'runc',textContent:'Run',title:'Run this chunk',tabIndex:-1});let m;
+      b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const p=m.find(),c=p&&rChunks().find(c=>c.open==p.line);if(c)job(async()=>{refocus=false;await runCode(chunkCode(c))},true)};
+      return m=cm.setBookmark({line:k.open,ch:cm.getLine(k.open).length},{widget:b,insertLeft:true,handleMouseEvents:true})})());
+    const on=new Set;for(const k of want)for(let i=k.open;i<=k.close;i++)on.add(i);let i=0;
+    cm.eachLine(h=>{const has=/\binchunk\b/.test(h.bgClass||'');if(on.has(i++)!=has)cm[has?'removeLineClass':'addLineClass'](h,'background','inchunk')})})}
+cm.on('change',laterChunks);
+function addChunk(){const p=cm.getCursor(),l=cm.getLine(p.line),blank=!l.trim();if(chunkAt(p.line))return;
+  const at=blank?{line:p.line,ch:0}:{line:p.line,ch:l.length};cm.replaceRange((blank?'':'\n\n')+'```{r}\n\n```\n',at,blank?{line:p.line,ch:l.length}:at);cm.setCursor(p.line+(blank?1:3),0);cm.focus()}
+$('chunk').onclick=addChunk;
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);
 function show(i){S.cur=Math.max(0,Math.min(i,S.list.length-1));cm.swapDoc(doc(S.list[S.cur]));tabs();saveS();cm.focus()}
-function tabs(){$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('button',{className:'tab',textContent:s.name,title:'Double-click to rename',onclick:()=>i!=S.cur&&show(i),ondblclick:()=>{const n=prompt('Script name',s.name);if(n?.trim()){s.name=n.trim();tabs();saveS()}}});b.setAttribute('role','tab');b.setAttribute('aria-selected',i==S.cur);
+function tabs(){const m=isMd(S.list[S.cur].name);$('chunk').hidden=$('report').hidden=!m;laterChunks();requestAnimationFrame(()=>{const t=$('scripts').querySelector('[aria-selected=true]');if(t)$('scripts').scrollLeft=t.offsetLeft-$('scripts').offsetLeft-8});$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('button',{className:'tab',textContent:s.name,title:'Double-click to rename',onclick:()=>i!=S.cur&&show(i),ondblclick:()=>{const n=prompt('Script name',s.name);if(n?.trim()){s.name=n.trim();if(i==S.cur)cm.setOption('mode',modeOf(s.name));else docs.has(s)&&(saveS(),docs.delete(s));tabs();saveS()}}});b.setAttribute('role','tab');b.setAttribute('aria-selected',i==S.cur);
   return i==S.cur&&S.list.length>1?el('span',{},b,el('button',{className:'flat',textContent:'×',title:'Close script',ariaLabel:'Close '+s.name,onclick:()=>{if(cm.getValue().trim()&&!confirm(`Close "${s.name}"? Its text is removed from this browser.`))return;docs.delete(s);S.list.splice(i,1);show(i-1)}})):b}))}
 function addScript(name,code){S.list.push({name,code});show(S.list.length-1);view('code')}
-$('new').onclick=()=>{let n=1;while(S.list.some(s=>s.name==`script${n}.R`))n++;addScript(`script${n}.R`,'')};
+const QMD=`---
+title: "Untitled report"
+date: today
+format: html
+---
+
+## Data
+
+Write text in *Markdown*, with formulas such as $y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$.
+
+\`\`\`{r}
+summary(cars)
+\`\`\`
+
+The data set has \`r nrow(cars)\` rows.
+
+## Plot
+
+\`\`\`{r}
+#| fig-cap: "Stopping distance by speed"
+#| echo: false
+plot(cars, pch = 19, col = "steelblue")
+\`\`\`
+`;
+const newMenu=on=>{$('newm').hidden=!on;$('new').setAttribute('aria-expanded',on);if(!on)return;const r=$('new').getBoundingClientRect(),m=$('newm');m.style.top=r.bottom+4+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'};
+$('new').onclick=()=>newMenu($('newm').hidden);
+{const add=(a,b,t)=>()=>{newMenu(false);let n=1;while(S.list.some(s=>s.name==a+n+b))n++;addScript(a+n+b,t)},[x,y]=$('newm').children;x.onclick=add('script','.R','');y.onclick=add('report','.qmd',QMD)}
+addEventListener('pointerdown',e=>{if(!$('newm').hidden&&!$('newm').contains(e.target)&&e.target!=$('new'))newMenu(false)},true);
+addEventListener('keydown',e=>{if(e.key!='Escape')return;if(!$('newm').hidden){newMenu(false);e.preventDefault();e.stopImmediatePropagation()}else if(!$('rep').hidden){closeReport();e.preventDefault();e.stopImmediatePropagation()}},true);
 $('open').onclick=()=>$('fOpen').click();
 $('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)addScript(f.name,decode(await f.arrayBuffer()).text)};
 const saveFile=()=>{const n=S.list[S.cur].name;download(new Blob([cm.getValue()],{type:'text/plain'}),/\.\w+$/.test(n)?n:n+'.R')};
@@ -436,14 +535,14 @@ $('save').onclick=saveFile;show(S.cur);
 // A section is a comment such as "# Load data ----". More # signs make a subsection, which moves with its parent.
 // Headings inside brackets are ignored, so moving a section cannot tear a function apart.
 let secs=[];
-function readSecs(){const out=[],n=cm.lineCount();
-  for(let i=0;i<n;i++){const m=cm.getLine(i).match(SECT);if(!m||!/sect/.test(cm.getTokenTypeAt({line:i,ch:cm.getLine(i).length})||''))continue;
+function readSecs(){const out=[],n=cm.lineCount(),re=md()?/^(#{1,6})\s+(.*?\S)\s*(?:\{[^}]*\})?\s*$/:SECT;
+  for(let i=0;i<n;i++){const m=cm.getLine(i).match(re);if(!m||!/sect/.test(cm.getTokenTypeAt({line:i,ch:cm.getLine(i).length})||''))continue;
     out.push({line:i,level:m[1].length,title:m[2]})}
   out.forEach((s,i)=>{const j=out.findIndex((t,k)=>k>i&&t.level<=s.level);s.next=j<0?out.length:j;s.end=j<0?n:out[j].line});return out}
 const curSec=()=>{const l=cm.getCursor().line;return secs.findLastIndex(s=>s.line<=l)};
 function drawSecs(){if($('secs').hidden)return;secs=readSecs();const top=Math.min(...secs.map(s=>s.level));
   $('slist').replaceChildren(...(secs.length?secs.map((s,i)=>{const li=el('li',{},el('span',{className:'grip',textContent:'⠿',ariaHidden:'true'}),el('button',{textContent:s.title,title:s.title,onclick:()=>{cm.setCursor(s.line,0);cm.scrollIntoView({line:s.line,ch:0},0);cm.scrollTo(null,cm.heightAtLine(s.line,'local')-6);if(!touch.matches)cm.focus()}}));
-    li.style.paddingLeft=(s.level-top)*.875+'rem';li.dataset.i=i;return li}):[el('div',{className:'empty',textContent:'No sections yet. Press Add, or end a comment with four dashes: # Load data ----'})]));markSec()}
+    li.style.paddingLeft=(s.level-top)*.875+'rem';li.dataset.i=i;return li}):[el('div',{className:'empty',textContent:md()?'No headings yet. Press Add, or start a line with ##':'No sections yet. Press Add, or end a comment with four dashes: # Load data ----'})]));markSec()}
 const prevSib=i=>{for(let k=i-1;k>=0&&secs[k].level>=secs[i].level;k--)if(secs[k].level==secs[i].level)return k;return-1};
 function markSec(){if($('secs').hidden)return;const i=curSec();[...$('slist').children].forEach((e,k)=>e.classList.toggle('cur',k==i));
   $('sUp').disabled=i<0||prevSib(i)<0;$('sDown').disabled=i<0||secs[i].next>=secs.length||secs[secs[i].next].level!=secs[i].level;$('sRun').disabled=i<0||!ready||busy}
@@ -457,8 +556,8 @@ function moveSec(i,g){const s=secs[i];if(!s||g>=i&&g<=s.next)return;
   drawSecs();$('slist').querySelector('.cur')?.scrollIntoView({block:'nearest'})}
 $('sUp').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,prevSib(i))};
 $('sDown').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,secs[secs[i].next].next)};
-$('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))},true)};
-$('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';cm.replaceRange(gap+'# New section ----\n'+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:2},{line:l,ch:13});cm.focus()};
+$('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await runCode(md()?rChunks().filter(k=>k.open>=s.line&&k.open<s.end&&!chunkOff(k)).map(chunkCode).join('\n'):cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))},true)};
+$('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';const M=md(),H=M?'## New section':'# New section ----';if(M&&chunkAt(l))return;cm.replaceRange(gap+H+'\n'+(M?'\n':'')+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:M?3:2},{line:l,ch:M?14:13});cm.focus()};
 const secKey=()=>innerWidth>1300?'secs':'secsSmall';
 const showSecs=b=>{$('secs').hidden=!b;$('sTog').setAttribute('aria-pressed',b);drawSecs();cm.refresh()};
 $('sTog').onclick=()=>{showSecs($('secs').hidden);store.set(secKey(),!$('secs').hidden)};
@@ -619,6 +718,46 @@ e$files <- function() {
   f <- setdiff(list.files(e$home, recursive = TRUE, all.files = TRUE), "default.profraw"); i <- file.info(file.path(e$home, f))
   paste(c(e$home, vapply(seq_along(f), function(k) paste(f[k], format(i$size[k], scientific = FALSE), as.numeric(i$mtime[k]), sep = e$FS), "")), collapse = e$RS)
 }
+# First syntax error in each piece of code: number of the piece, line, column, message
+e$lint <- function(code) {
+  out <- character()
+  for (i in seq_along(code)) {
+    m <- e$parse(code[i])$err
+    if (is.null(m)) next
+    x <- regmatches(m, regexec("<text>:([0-9]+):([0-9]+): ([^\n]*)", m))[[1]]
+    out <- c(out, if (length(x)) e$row(i, x[2], x[3], x[4]) else e$row(i, 0, 0, strsplit(m, "\n")[[1]][1]))
+  }
+  paste(out, collapse = e$RS)
+}
+# Arguments of a function. Generics such as plot(x, ...) show those of the default method.
+e$sig <- function(name) {
+  f <- tryCatch(eval(parse(text = name)[[1]], globalenv()), error = function(err) NULL)
+  if (!is.function(f)) return("")
+  a <- as.list(formals(args(f)))
+  if (length(setdiff(names(a), "...")) < 3 && !grepl(":", name)) {
+    d <- tryCatch(utils::getS3method(name, "default", optional = TRUE), error = function(err) NULL)
+    if (is.function(d) && length(formals(args(d))) > length(a)) a <- as.list(formals(args(d)))
+  }
+  if (!length(a)) return("")
+  v <- vapply(a, function(x) { t <- paste(deparse(x), collapse = " "); if (nchar(t) > 28) paste0(substr(t, 1, 26), "...") else t }, "")
+  paste(e$clean(names(a)), e$clean(v), sep = e$FS, collapse = e$RS)
+}
+# Runs a Quarto or R Markdown document and returns the path of the Markdown result
+e$knit <- function(text, opts) {
+  if (!length(find.package("knitr", quiet = TRUE))) webr::install("knitr", quiet = TRUE)
+  if (!length(find.package("knitr", quiet = TRUE))) stop("the package knitr could not be installed")
+  d <- tempfile("report"); dir.create(d)
+  f <- file.path(d, "doc.Rmd"); o <- file.path(d, "doc.md")
+  writeLines(enc2utf8(text), f, useBytes = TRUE)
+  oc <- knitr::opts_chunk$get(); ok <- knitr::opts_knit$get(); w <- options(width = 80, device = NULL, cli.num_colors = 1L)
+  on.exit({ knitr::opts_chunk$restore(oc); knitr::opts_knit$restore(ok); options(w) })
+  options(device = function(...) grDevices::png(tempfile(), ...))
+  knitr::opts_knit$set(root.dir = getwd(), progress = FALSE, verbose = FALSE)
+  knitr::opts_chunk$set(fig.path = file.path(d, "fig-"), dev = "png", dpi = 144, fig.width = 7, fig.height = 4.5, comment = "##")
+  if (length(opts)) do.call(knitr::opts_chunk$set, lapply(stats::setNames(sub("^[^=]*=", "", opts), sub("=.*", "", opts)), function(v) eval(parse(text = v)[[1]], baseenv())))
+  knitr::knit(f, o, quiet = TRUE, envir = new.env(parent = globalenv()), encoding = "UTF-8")
+  o
+}
 e$width <- function(n) { options(width = n); "" }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
 e$resize <- function(w, h) {
@@ -719,7 +858,7 @@ async function onPrompt(p){
   if(queue.length){feed(p);return}
   if(p=='> '){const g=gen;try{
     // Brings out text that did not end in a line break, such as cat("abc").
-    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false);laterKeep()}
+    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false);laterKeep();sigs.clear()}
   else{rawPrompt=p;setPrompt(p);setBusy(true)}
   toEnd();if(refocus)con.focus()
 }
@@ -788,17 +927,21 @@ const setPrompt=p=>$('prompt').textContent=p.trimEnd();
 const runLine=()=>job(async()=>{refocus=false;
   const sel=cm.getSelection();
   if(sel.trim())return runCode(sel);
-  const c=cm.getCursor(),r=await call('.ide$stmt(code,line)',{code:cm.getValue(),line:c.line+1});
+  const c=cm.getCursor(),M=md(),k=M&&chunkAt(c.line);
+  if(M&&!k){const n=rChunks().find(k=>k.open>=c.line);if(n){cm.setCursor(n.open+1,0);cm.scrollIntoView(null,60)}return} // in the text: go to the next chunk
+  const off=k?k.open+1:0,r=await call('.ide$stmt(code,line)',{code:k?chunkCode(k):cm.getValue(),line:c.line-off+1});
   if(r.startsWith('err'))return syntax(r.slice(3));
-  if(!r)return;
-  const [a,b]=r.split(' ').map(Number);
+  const nextChunk=()=>{const n=rChunks().find(q=>q.open>k.open);if(n)cm.setCursor(n.open+1,0);return!!n};
+  if(!r){if(k)nextChunk();return}
+  const [a,b]=r.split(' ').map(x=>x-0+off);
   send(cm.getRange({line:a-1,ch:0},{line:b-1,ch:1e6}));
-  let n=b;while(n<cm.lineCount()-1&&/^\s*(#.*)?$/.test(cm.getLine(n)))n++;
+  let n=b;const end=k?k.close:cm.lineCount()-1;while(n<end&&/^\s*(#.*)?$/.test(cm.getLine(n)))n++;
+  if(k&&n>=k.close){nextChunk();return}
   if(n<cm.lineCount())cm.setCursor(n,0);
 },true);
 async function runCode(code){const r=await call('.ide$check(code)',{code});if(r=='ok')send(code);else syntax(r=='more'?'The code is incomplete. A bracket or quote is not closed.':r.slice(3))}
 const syntax=m=>{print('Syntax error, nothing was run: '+m.replace(/^<text>:/,'line '),'err');toEnd()};
-const runAll=()=>job(async()=>{if(cm.getValue().trim()){refocus=false;await runCode(cm.getValue())}},true);
+const runAll=()=>job(async()=>{const t=md()?rChunks().filter(k=>!chunkOff(k)).map(chunkCode).join('\n'):cm.getValue();if(t.trim()){refocus=false;await runCode(t)}},true);
 const install=n=>{if(ready&&!busy){view('con');send(`webr::install(c(${n.map(x=>JSON.stringify(x)).join(', ')}))`)}};
 function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];ahead=[];
   if(sab){webR.interrupt();return}
@@ -845,7 +988,7 @@ async function enter(v){
 function context(c){
   const p=c.getCursor();let b='',d=0;
   if(c==con&&pend.length)b=pend.join(' ')+' ';
-  for(let l=Math.max(0,p.line-60);l<=p.line;l++){
+  for(let l=Math.max(0,p.line-60,c==cm&&md()?(chunkAt(p.line)?.open??p.line)+1:0);l<=p.line;l++){
     for(const t of c.getLineTokens(l)){if(l==p.line&&t.start>=p.ch)break;if(t.type=='comment')continue;
       const x=l==p.line?t.string.slice(0,p.ch-t.start):t.string;b+=x;
       if(t.type!='string')for(const ch of x){if('([{'.includes(ch))d++;else if(')]}'.includes(ch))d--}}
@@ -854,7 +997,7 @@ function context(c){
   return b}
 const HOF=/^(.*apply|Map|map\w*|walk\w*|Reduce|Filter|do\.call|match\.fun|aggregate|outer|help|args|body|formals|debug|undebug|example|methods|environment|is\.function|across)$/;
 const LABEL={param:'argument',col:'column',var:'variable',fn:'function',pkg:'package',obj:'data',script:'in script',other:''};
-function scriptNames(){const s=cm.getValue(),n=new Map();
+function scriptNames(){const s=rText(),n=new Map();
   for(const m of s.matchAll(/([A-Za-z.][\w.]*)\s*<-\s*(function\b|\\\()?/g))n.set(m[1],m[2]?'fn':'script');
   for(const m of s.matchAll(/(?:function|\\)\s*\(([^()]*)\)/g))for(const a of m[1].split(','))if(/^\s*[A-Za-z.]/.test(a))n.set(a.trim().split(/[\s=]/)[0],'script');
   for(const m of s.matchAll(/\bfor\s*\(\s*([\w.]+)\s+in\b/g))n.set(m[1],'script');
@@ -888,15 +1031,116 @@ function hint(c,mode){
 for(const c of [cm,con]){let t;c.on('change',(_,ch)=>{
   clearTimeout(t);const x=ch.text.join('\n');if(rawPrompt!=null||!(ch.origin=='+input'||x=='()')||x.includes('\n'))return;
   t=setTimeout(()=>{if(c.state.completionActive?.widget||!c.hasFocus())return;
-    const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
+    const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||'')||c==cm&&!rAt(p.line))return;
     if(/(^|[^\w.])[A-Za-z.][\w.]+$|[\w.)\]`][$@][\w.]*$|\w::?:?\w*$|[(,]\s*[A-Za-z.]?$/.test(l))hint(c,'auto')},70)})}
+
+/* ---------- syntax errors and arguments while typing ---------- */
+let lintT,lintSeq=0,lintMarks=[],bad=null,sigNow='';
+const SAY=[[/^unexpected symbol/,'Unexpected name here. A comma, operator or line break may be missing before it.'],[/^unexpected (string|numeric) constant/,'Unexpected $1 value here. A comma or operator may be missing before it.'],
+  [/^unexpected '([)\]}])'/,"Unexpected $1 here. It has no matching opening bracket, or something is missing before it."],[/^unexpected '='/,'Unexpected = here. Use == to compare.'],[/^unexpected 'else'/,'else must be on the same line as the closing } of its if.'],[/^unexpected (.*)/,'Unexpected $1 here.']];
+// Opening bracket that is never closed, in the lines from a to b
+function openBracket(a,b){const s=[];for(let l=a;l<b;l++)for(const t of cm.getLineTokens(l)){if(/comment|string/.test(t.type||''))continue;const x=t.string.trim();if(/^[([{]$/.test(x))s.push({line:l,ch:t.start+t.string.indexOf(x),x});else if(/^[)\]}]$/.test(x))s.pop()}return s.pop()}
+// Start of a string that is still open at line b
+function openQuote(a,b){const str=t=>/string/.test(t?.type||'');let l=b-1;for(;l>a;l--){const t=cm.getLineTokens(l),u=cm.getLineTokens(l-1);if(t.length&&!str(t[0]))break;if(u.length&&!str(u.at(-1)))break}
+  const t=cm.getLineTokens(l).filter(str).pop();return t?{line:l,from:t.start,to:t.end}:null}
+function clearLint(){for(const m of lintMarks)m();lintMarks=[];bad=null}
+const lint=(ms=700)=>{clearTimeout(lintT);lintT=setTimeout(doLint,ms)};
+async function doLint(){
+  if(!ready||busy||lock)return lint(1500);
+  const seq=++lintSeq,rev=cm.changeGeneration(),d=cm.getDoc(),parts=md()?rChunks().map(k=>[k.open+1,k.close]):[[0,cm.lineCount()]];
+  let r='';try{if(parts.length)r=await call('.ide$lint(code)',{code:parts.map(([a,b])=>lines(a,b))})}catch{return}
+  if(seq!=lintSeq||d!=cm.getDoc()||!cm.isClean(rev))return;
+  let found=null;
+  for(const x of r?r.split(RS):[]){const [i,l,c,m]=x.split(FS),[a,b]=parts[i-1];let f;
+    if(+l&&!/end of input|INCOMPLETE/.test(m)){const line=a+ +l-1,t=cm.getTokenAt({line,ch:+c});f={line,from:Math.min(t.start,Math.max(0,c-1)),to:Math.max(t.end,+c)};for(const [re,s] of SAY)if(re.test(m)){f.msg=m.replace(re,s);break}f.msg||=m}
+    else{const o=openBracket(a,b),u=/INCOMPLETE/.test(m)&&openQuote(a,b);f=u?{...u,msg:'This quote is never closed.'}:o?{line:o.line,from:o.ch,to:o.ch+1,msg:`This ${o.x} is never closed.`}:{line:Math.max(a,b-1),from:0,to:1e4,msg:/INCOMPLETE/.test(m)?'A quote is never closed.':'The code ends too early.'}}
+    // A line that is still being typed is not an error yet
+    if(cm.hasFocus()&&cm.getCursor().line==f.line&&Date.now()-typed<2500){lint(2600-(Date.now()-typed));if(!bad)continue}
+    found||=f;(found.all||=[]).push(f)}
+  clearLint();
+  if(found){for(const f of found.all){const m=cm.markText({line:f.line,ch:f.from},{line:f.line,ch:f.to},{className:'lintmark'}),h=cm.addLineClass(f.line,'gutter','lintline');lintMarks.push(()=>{m.clear();cm.removeLineClass(h,'gutter','lintline')})}bad=found}
+  drawAssist()}
+let typed=0;cm.on('swapDoc',()=>{clearLint();drawAssist();lint(50)});cm.on('change',(_,ch)=>{if(ch.origin!='setValue')typed=Date.now();lint()});
+function drawAssist(){const a=$('assist'),n=bad&&cm.hasFocus()&&bad.all.find(f=>f.line==cm.getCursor().line),b=n||(!sigNow&&bad);
+  a.className=b?'bad':'';a.hidden=!b&&!sigNow;a.onclick=null;
+  if(b){a.textContent=`Line ${b.line+1}: ${b.msg}`+(bad.all.length>1?` (${bad.all.length} errors)`:'');a.onclick=()=>{cm.setCursor(b.line,b.from);cm.scrollIntoView(null,80);cm.focus()}}
+  else if(sigNow)a.replaceChildren(...sigNow)}
+// The innermost open call before the cursor: its name, the arguments written so far, and whether a pipe supplies the first
+function openCall(t){const st=[];let q='';
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='\\')i++;else if(c==q)q='';continue}
+    if(c=='"'||c=="'"||c=='`'){q=c;continue}
+    if('([{'.includes(c))st.push({c,i,args:[i+1]});else if(')]}'.includes(c))st.pop();else if(c==','&&st.length)st.at(-1).args.push(i+1)}
+  const o=st.pop();if(!o||o.c!='(')return null;
+  const m=t.slice(0,o.i).match(/((?:[A-Za-z.][\w.]*:::?)?[A-Za-z.][\w.]*)\s*$/);if(!m||/^(if|for|while|function|c|list)$/.test(m[1]))return null;
+  return{fn:m[1],args:o.args.map((s,k)=>t.slice(s,k+1<o.args.length?o.args[k+1]-1:t.length)),piped:/(%>%|\|>)\s*$/.test(t.slice(0,m.index))}}
+const sigs=new Map();let sigT,sigSeq=0;
+async function showSig(){const seq=++sigSeq,p=cm.getCursor();let out='';
+  if(ready&&cm.hasFocus()&&!cm.somethingSelected()&&rAt(p.line)&&!/comment/.test(cm.getTokenTypeAt(p)||'')){
+    const o=openCall(context(cm));
+    if(o){if(!sigs.has(o.fn)){if(busy)return;try{sigs.set(o.fn,await call('.ide$sig(f)',{f:o.fn}))}catch{return}}
+      if(seq!=sigSeq)return;const s=sigs.get(o.fn);
+      if(s){const a=s.split(RS).map(x=>x.split(FS)),names=a.map(x=>x[0]),name=t=>{const m=t.match(/^\s*`?([\w.]+)`?\s*=(?!=)/);if(!m)return null;return names.includes(m[1])?m[1]:names.filter(n=>n.startsWith(m[1])).length==1?names.find(n=>n.startsWith(m[1])):'...'};
+        const used=new Set;let cur='';const free=()=>names.find(n=>n=='...'||!used.has(n))||'';for(const t of o.args){const n=name(t);if(n)used.add(n)}
+        if(o.piped){const f=free();if(f!='...')used.add(f)}
+        o.args.forEach((t,k)=>{const last=k==o.args.length-1,n=name(t);if(n){if(last)cur=n;return}const f=free();if(last)cur=f;if(f!='...')used.add(f)});
+        out=[el('b',{textContent:o.fn+'('})];a.forEach(([n,d],k)=>{if(k)out.push(', ');out.push(el(n==cur?'i':'span',{textContent:n}));if(d)out.push(' = '+d)});out.push(el('b',{textContent:')'}))}}}
+  if(seq!=sigSeq)return;sigNow=out;drawAssist();$('assist').querySelector('i')?.scrollIntoView({block:'nearest'})}
+const laterSig=()=>{clearTimeout(sigT);sigT=setTimeout(showSig,120)};
+cm.on('cursorActivity',laterSig);cm.on('focus',laterSig);cm.on('blur',()=>setTimeout(()=>{if(!cm.hasFocus()){sigNow='';drawAssist()}},150));cm.setOption('cursorScrollMargin',44);
+
+/* ---------- report from a Quarto or R Markdown document ---------- */
+const JSD='https://cdn.jsdelivr.net/npm/';
+const lib2=(u,sri)=>lib2[u]||=new Promise((ok,no)=>{const s=el('script',{src:JSD+u,integrity:sri,crossOrigin:'anonymous',onload:ok,onerror:()=>{delete lib2[u];s.remove();no(Error('a library could not be loaded, check the internet connection'))}});document.head.append(s)});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+// Reads the simple "key: value" lines at the top, one level deep
+function yaml(t){const o={};let up='';for(const l of t.split('\n')){const m=l.match(/^(\s*)([\w.-]+)\s*:\s*(.*?)\s*$/);if(!m)continue;const v=m[3].replace(/^(["'])(.*)\1$/,'$2');if(!m[1]){up=m[2];o[up]=v}else o[up+'.'+m[2]]=v}return o}
+const yes=v=>/^(true|yes)$/i.test(v||'');
+function paintR(code){const m=CodeMirror.getMode({indentUnit:2},'rx'),s=CodeMirror.startState(m);
+  return code.split('\n').map(l=>{const st=new CodeMirror.StringStream(l,2);let h='';if(!l&&m.blankLine)m.blankLine(s);while(!st.eol()){const k=m.token(st,s),x=st.current();st.start=st.pos;if(x)h+=k?`<span class="${k.replace(/\S+/g,'c-$&')}">${esc(x)}</span>`:esc(x)}return h}).join('\n')}
+const REPCSS='body{font:1rem/1.6 system-ui,sans-serif;color:#1c2127;background:#fff;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem;overflow-wrap:break-word}h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{margin-top:2.2rem;border-bottom:1px solid #d5d9df;padding-bottom:.25rem}h1,h2,h3{text-wrap:balance}.sub{color:#5d6773;margin:.1rem 0}header{margin-bottom:2rem}pre{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem;overflow:auto;font-size:.85rem;line-height:1.5}code{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}:not(pre)>code{background:#f0f2f4;border-radius:4px;padding:.1em .3em;font-size:.9em}pre.out{background:none;border-left:3px solid #d5d9df;border-radius:0}img{max-width:100%;height:auto}figure{margin:1.5rem 0}figcaption,.caption{color:#5d6773;font-size:.9rem;text-align:center}table{border-collapse:collapse;margin:1.25rem auto;font-variant-numeric:tabular-nums}th,td{padding:.35rem .75rem;border-bottom:1px solid #d5d9df}thead th{border-bottom:2px solid #5d6773}.scroll{overflow-x:auto}blockquote{margin-left:0;padding-left:1rem;border-left:4px solid #d5d9df;color:#5d6773}nav{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem}nav ul{margin:0;padding-left:1.2rem}nav a{color:#1c5fb0;text-decoration:none}.callout{border-left:4px solid #1c5fb0;background:#f3f7fc;border-radius:4px;padding:.5rem 1rem;margin:1.25rem 0}.callout-warning,.callout-caution,.callout-important{border-color:#a04a00;background:#fdf5ee}.callout-tip{border-color:#23713d;background:#f1f8f3}.callout>b:first-child{display:block}math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden}.c-keyword{color:#8a2f8f}.c-string{color:#23713d}.c-number,.c-atom{color:#a04a00}.c-comment{color:#65707b;font-style:italic}.c-builtin,.c-fcall{color:#1c5fb0}.c-argname{color:#7a5200}@media print{body{max-width:none;padding:0}pre,figure,img,table{break-inside:avoid}h2,h3{break-after:avoid}}';
+async function toHtml(text,name,wd){
+  text=text.replace(/\r/g,'');const y=text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/),Y=y?yaml(y[1]):{};if(y)text=text.slice(y[0].length);
+  await lib2(...LIBS.marked);const tex=/\$/.test(text);if(tex)await lib2(...LIBS.katex);
+  // Quarto blocks ::: {.callout-note}, outside of code
+  let q='';text=text.split('\n').map(l=>{const f=l.match(/^\s*(`{3,}|~{3,})/);if(f){if(!q)q=f[1];else if(f[1].startsWith(q)&&!l.trim().slice(f[1].length))q='';return l}if(q)return l;
+    const d=l.match(/^:{3,}\s*(.*?)\s*:*$/);if(d){if(!d[1])return'\n</div>\n';const c=(d[1].startsWith('{')?[...d[1].matchAll(/\.([\w-]+)/g)].map(m=>m[1]):[d[1]]),k=c.find(x=>x.startsWith('callout-'));return`\n<div class="${esc([...(k?['callout']:[]),...c].join(' '))}">${k?`<b>${k[8].toUpperCase()+k.slice(9)}</b>`:''}\n`}
+    return/^#{1,6}\s/.test(l)?l.replace(/\s*\{[^}]*\}\s*$/,''):l}).join('\n');
+  const math=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,output:'mathml',throwOnError:false})}catch{return esc(t)}};
+  const M=new marked.Marked({gfm:true,extensions:[
+    {name:'mb',level:'block',start:s=>s.match(/\$\$/)?.index,tokenizer(s){const m=s.match(/^\$\$([\s\S]+?)\$\$(?:[ \t]*\{[^}]*\})?[ \t]*(?:\n|$)/);if(m)return{type:'mb',raw:m[0],text:m[1].trim()}},renderer:t=>math(t.text,true)+'\n'},
+    {name:'mi',level:'inline',start:s=>s.indexOf('$')<0?undefined:s.indexOf('$'),tokenizer(s){let m=s.match(/^\$\$([\s\S]+?)\$\$/);if(m)return{type:'mi',raw:m[0],text:m[1],d:true};m=s.match(/^\$(?!\s)((?:\\[\s\S]|[^\\$`])+?)(?<!\s)\$(?!\d)/);if(m)return{type:'mi',raw:m[0],text:m[1]}},renderer:t=>math(t.text,!!t.d)}],
+    renderer:{code({text,lang}){return/^\{?\.?r\b/i.test(lang||'')?`<pre><code>${paintR(text)}</code></pre>\n`:`<pre${lang?'':' class="out"'}><code>${esc(text)}</code></pre>\n`}}});
+  const D=new DOMParser().parseFromString(M.parse(text),'text/html'),B=D.body;
+  for(const s of B.querySelectorAll('script'))s.remove();
+  const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',gif:'image/gif',webp:'image/webp'};
+  for(const i of B.querySelectorAll('img')){const s=i.getAttribute('src')||'';if(!/^(data|https?):/.test(s))try{const f=decodeURIComponent(s),b=await webR.FS.readFile(f[0]=='/'?f:wd+'/'+f);
+      i.src=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(new Blob([b],{type:mime[f.split('.').pop().toLowerCase()]||'image/png'}))})}catch{}
+    const p=i.parentElement,cap=i.alt;if(cap&&p?.tagName=='P'&&p.childNodes.length==1&&!/^plot of chunk /.test(cap)){const f=D.createElement('figure'),c=D.createElement('figcaption');c.textContent=cap;p.replaceWith(f);f.append(i,c)}}
+  for(const t of B.querySelectorAll('table')){const d=D.createElement('div');d.className='scroll';t.replaceWith(d);d.append(t)}
+  let nav='';if(yes(Y.toc)||Object.entries(Y).some(([k,v])=>/\.toc$/.test(k)&&yes(v))||/^\s+toc:\s*(true|yes)/im.test(y?.[1]||'')){nav='<nav><ul>'+[...B.querySelectorAll('h1,h2,h3')].map((h,i)=>{h.id='s'+i;return`<li style="margin-left:${(h.tagName[1]-1)*.8}rem"><a href="#s${i}">${esc(h.textContent)}</a></li>`}).join('')+'</ul></nav>'}
+  const date=/^(today|now)$/.test(Y.date||'')?new Date().toLocaleDateString(Y.lang||undefined,{dateStyle:'long'}):Y.date,title=Y.title||name.replace(/\.\w+$/,'');
+  return`<!DOCTYPE html>\n<html lang="${esc(Y.lang||'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${REPCSS}</style></head><body><header><h1>${esc(title)}</h1>${[Y.subtitle,Y.author,date].filter(Boolean).map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</header>${nav}${B.innerHTML}</body></html>`}
+const LIBS={marked:['marked@18.4.4/lib/marked.umd.js','sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU'],katex:['katex@0.19.1/dist/katex.min.js','sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE']};
+let reportHtml='';
+const closeReport=()=>{$('rep').hidden=true;$('rep').querySelector('iframe').srcdoc=''};
+const report=()=>job(async()=>{if(!md())return;const g=gen,name=S.list[S.cur].name,text=cm.getValue(),top=yaml(text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)/)?.[1]||'');
+  const opts=Object.entries(top).map(([k,v])=>[k.match(/^execute\.(echo|eval|warning|message|error|include)$/)?.[1],v]).filter(([k,v])=>k&&/^(true|false)$/i.test(v)).map(([k,v])=>k+'='+v.toUpperCase());
+  doing='Creating the report…';setBusy(true);
+  try{const f=await call('.ide$knit(text,o)',{text,o:opts.length?opts:['cache=FALSE']}),t=new TextDecoder().decode(await webR.FS.readFile(f));if(g!=gen)return;
+    reportHtml=await toHtml(t,name,await call('getwd()'));if(g!=gen)return;
+    $('rep').querySelector('b').textContent=name;$('rep').querySelector('iframe').srcdoc=reportHtml;$('rep').hidden=false;$('repClose').focus()}
+  catch(e){if(g!=gen)return;print('The report was not created: '+plain(String(e?.message||e)),'err');toEnd();if(phone.matches)view('con')}
+  finally{if(g==gen){doing='Running…';failed=false;try{await refresh()}catch{}setBusy(false);laterKeep()}}},true);
+$('report').onclick=report;$('repClose').onclick=closeReport;$('rep').onclick=e=>e.target==$('rep')&&closeReport();
+$('repSave').onclick=()=>download(new Blob([reportHtml],{type:'text/html'}),S.list[S.cur].name.replace(/\.\w+$/,'')+'.html');
 
 /* ---------- shortcuts ---------- */
 const apple=/Mac|iPad|iPhone/.test(navigator.platform),K=(...k)=>k.map(x=>apple?({Ctrl:'⌘',Shift:'⇧',Alt:'⌥',Enter:'↩'})[x]||x:x).join(apple?' ':'+');
 function pipe(c,p){const at=c.getCursor(),l=c.getLine(at.line).slice(0,at.ch);used('pipe');if(/(%>%|\|>)\s*$/.test(l))return;c.replaceSelection((/\s$|^$/.test(l)?'':' ')+p+' ')}
 const ins=t=>()=>{const c=active();c.focus();c.replaceSelection(t)};
 const SHORT=[['Write',[['Pipe','%>%',K('Ctrl','Shift','M'),()=>{const c=active();c.focus();pipe(c,'%>%')}],['Base R pipe','|>',K('Shift','Alt','M'),()=>{const c=active();c.focus();pipe(c,'|>')}],['Assign','<-',K('Alt','−'),ins(' <- ')],['Accept or ask for a suggestion','','Tab',()=>{active().focus();press('Tab')}],['Comment on or off','#',K('Ctrl','Shift','C'),()=>{cm.focus();cm.toggleComment()}],['Search','',K('Ctrl','F'),()=>{cm.focus();cm.execCommand('find')}]]],
- ['Run',[['Statement or selection','',K('Ctrl','Enter'),()=>runLine()],['Whole script','',K('Ctrl','Shift','Enter'),()=>runAll()],['Stop','',K('Ctrl','.'),()=>stop()],['Clear the console','','Ctrl'+(apple?' ':'+')+'L',()=>clearCon()],['Save the script','',K('Ctrl','S'),()=>saveFile()]]],
+ ['Run',[['Statement or selection','',K('Ctrl','Enter'),()=>runLine()],['Whole script','',K('Ctrl','Shift','Enter'),()=>runAll()],['Stop','',K('Ctrl','.'),()=>stop()],['Clear the console','','Ctrl'+(apple?' ':'+')+'L',()=>clearCon()],['Save the script','',K('Ctrl','S'),()=>saveFile()],['Insert a chunk (Quarto)','```{r}',K('Ctrl','Alt','I'),()=>md()&&addChunk()]]],
  ['tidyverse, inserted at the cursor',[['Keep rows','filter()','',ins('filter()')],['Pick columns','select()','',ins('select()')],['Add columns','mutate()','',ins('mutate()')],['Summary per group','.by','',ins('summarise(mean = mean(x), .by = group)')],['Wide to long','pivot_longer()','',ins('pivot_longer(cols = everything())')],['Plot','ggplot()','',ins('ggplot(data, aes(x, y)) +\n  geom_point()')]]]];
 function cheat(on){$('cheat').hidden=!on;if(!on||$('cheat').firstChild.childElementCount)return;
   $('cheat').firstChild.append(...SHORT.flatMap(([h,rows])=>[el('h2',{textContent:h}),el('section',{},...rows.map(([t,code,k,f])=>el('button',{onclick:()=>{cheat(false);f()}},el('span',{},t+' ',el('code',{textContent:code})),k?el('kbd',{textContent:k}):'')))]))}
@@ -913,7 +1157,7 @@ let tips=store.get('tips',{}),tipT;const told=new Set;
 function used(n){tips[n]=9;store.set('tips',tips);if($('tip').dataset.n==n)$('tip').hidden=true}
 function tip(n){if(told.has(n)||(tips[n]||0)>=3||document.body.classList.contains('kb')||n=='run'&&touch.matches)return;told.add(n);tips[n]=(tips[n]||0)+1;store.set('tips',tips);
   const t=$('tip');t.dataset.n=n;t.replaceChildren(el('kbd',{textContent:TIPS[n][0]}),el('span',{textContent:TIPS[n][1]}),el('button',{textContent:'×',title:'Do not show this again',ariaLabel:'Do not show this again',onclick:()=>{used(n)}}));t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>t.hidden=true,7000)}
-cm.on('change',(c,ch)=>{if(ch.origin!='+input')return;const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
+cm.on('change',(c,ch)=>{if(ch.origin!='+input'||!rAt(c.getCursor().line))return;const p=c.getCursor(),l=c.getLine(p.line).slice(0,p.ch);if(/comment|string/.test(c.getTokenTypeAt(p)||''))return;
   if(/(%>%|\|>)$/.test(l)||/\b(filter|select|mutate|summari[sz]e|group_by|arrange|count|left_join|pivot_longer|pivot_wider)\($/.test(l)&&!/%>%|\|>/.test(l+(c.getLine(p.line-1)||'')))tip('pipe');else if(/[\w.]\s*<-$/.test(l))tip('assign')});
 
 /* ---------- tablet ---------- */
@@ -924,7 +1168,7 @@ for(const [c,f] of [[cm,'code'],[con,'con']]){
   c.on('beforeChange',(_,ch)=>{if(!touch.matches||ch.origin!='+input')return;const t=ch.text.map(x=>x.replace(/[“”„]/g,'"').replace(/[‘’‚]/g,"'").replace(/—/g,'--').replace(/–/g,'-'));if(t.join()!=ch.text.join())ch.update(null,null,t)})}
 const active=()=>document.body.dataset.f=='con'?con:cm;
 const press=k=>{const c=active(),f=c.getOption('extraKeys')[k];const w=c.state.completionActive?.widget;if(k=='Tab'&&w)return w.pick();if(typeof f=='function')f(c)};
-const KEYS=[['Console',()=>{const c=active()==con?cm:con;document.body.dataset.f=c==con?'con':'code';view(c==con?'con':'code');c.refresh();c.focus()}],['Run',c=>c==con?submit():runLine()],['Tab',()=>press('Tab')],['<-',' <- '],['%>%',' %>% '],['|>',' |> '],['(',c=>{c.replaceSelection('()',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],[')',')'],['"',c=>{c.replaceSelection('""',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['$','$'],['=',' = '],['~',' ~ '],[',',', '],['[',c=>{c.replaceSelection('[]',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['{',c=>{c.replaceSelection('{}',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['#','# '],['←',c=>c.execCommand('goCharLeft')],['→',c=>c.execCommand('goCharRight')],['Undo',c=>c.undo()]];
+const KEYS=[['Console',()=>{const c=active()==con?cm:con;document.body.dataset.f=c==con?'con':'code';view(c==con?'con':'code');c.refresh();c.focus()}],['Run',c=>c==con?submit():runLine()],['Tab',()=>press('Tab')],['<-',' <- '],['%>%',' %>% '],['|>',' |> '],['(',c=>{c.replaceSelection('()',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],[')',')'],['"',c=>{c.replaceSelection('""',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['$','$'],['=',' = '],['~',' ~ '],[',',', '],['[',c=>{c.replaceSelection('[]',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['{',c=>{c.replaceSelection('{}',null,'+input');const p=c.getCursor();c.setCursor(p.line,p.ch-1)}],['#','# '],['←',c=>c.execCommand('goCharLeft')],['→',c=>c.execCommand('goCharRight')],['Undo',c=>c.undo()],['Chunk',()=>{if(md()){view('code');addChunk()}}]];
 $('keys').append(...KEYS.map(([t,f])=>el('button',{textContent:t,className:t=='Run'?'pri':'',onclick:()=>{const c=active();if(typeof f=='string')c.replaceSelection(f,null,'+input');else f(c);active().focus()}})));
 $('keys').onpointerdown=$('keys').onmousedown=e=>e.preventDefault(); // keeps the keyboard open
 // Safari would drag the whole page when a finger moves over something that cannot scroll.
@@ -984,7 +1228,7 @@ async function refresh(){
   const vs=v?v.split(RS).map(r=>r.split(FS)):[],fs=f?f.split(RS).map(r=>r.split(FS)):[];
   $('env').replaceChildren(envRow,vs.length?table(['Name','Type','Value'],vs.map(([n,c,d,t])=>[t?link(n,()=>send(`View(${rname(n)})`),'Show data'):n,c,d])):el('div',{className:'empty',textContent:'No variables yet'}));
   $('wd').textContent=wd;
-  $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|csv|tsv|txt|xlsx?|rds|rda|rdata)$/i.test(n)?link(n,()=>useFile(n,wd),/\.r$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
+  $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|rmd|qmd|md|csv|tsv|txt|xlsx?|rds|rda|rdata)$/i.test(n)?link(n,()=>useFile(n,wd),/\.(r|rmd|qmd|md)$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
     s=='dir'?'':el('span',{},link('Download',async()=>download(new Blob([await webR.FS.readFile(wd+'/'+n)]),n)),link('Delete',async()=>{if(!busy&&confirm(`Delete "${n}" from the R session?`)){await webR.FS.unlink(wd+'/'+n);refresh();laterKeep()}}))])):el('div',{className:'empty',textContent:'No files. Upload or drop files here, they stay in this browser.'}));
   if(h){$('help').textContent=h;tool('helpT');$('helpT').scrollTop=0;if(phone.matches)view('more')}
 }
@@ -993,7 +1237,7 @@ async function useFile(n,wd){
   let code;
   if(/^xlsx?$/.test(x))code=`library(readxl)\n${v} <- read_excel(${q})`;
   else if(x=='rds')code=`${v} <- readRDS(${q})`;else if(/^rda(ta)?$/.test(x))code=`load(${q})`;
-  else{const {text,enc}=decode(await webR.FS.readFile(wd+'/'+n));if(x=='r')return addScript(n,text);
+  else{const {text,enc}=decode(await webR.FS.readFile(wd+'/'+n));if(x=='r'||isMd(n))return addScript(n,text);
     const e=enc?`, fileEncoding = "${enc}"`:'';
     if(x=='txt')code=`${v} <- readLines(${enc?`file(${q}, encoding = "${enc}")`:q})`;
     else{ // separator and decimal mark as found in the file, Swiss and German Excel write ; and often a decimal comma

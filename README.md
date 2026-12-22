@@ -4,13 +4,13 @@ An R IDE in a single HTML file. R 4.6 runs in the browser through [webR](https:/
 
 ## Start
 
-Open `index.html`, or run `python3 serve.py` and go to <http://localhost:8000>. The second way also lets you interrupt running code and use `readline()`.
+Open the page from a web address, or run `python3 serve.py` and go to <http://localhost:8000>. Opening `index.html` as a file also works, but without offline use, and Stop then restarts R.
 
 On an iPad, open the page from a web address. The Files app only previews a local HTML file and does not run it. Put `apple-touch-icon.png` in the same folder, then use Share > Add to Home Screen in Safari to get the full screen and the icon.
 
 On Android, open the page in Chrome and choose Add to Home screen > Install. This needs `manifest.webmanifest` and the `icon-*.png` files in the same folder.
 
-An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`repo.r-wasm.org`) and the editor (`cdn.jsdelivr.net`).
+The first start needs an internet connection for R itself (`webr.r-wasm.org`), packages (`repo.r-wasm.org`) and the editor (`cdn.jsdelivr.net`). The service worker `sw.js` then keeps them in the browser, so later starts are faster and work offline. A package you have never used still needs a connection. The very first visit loads the page twice.
 
 ## What it does
 
@@ -19,6 +19,9 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 - **Colours**: seven code colour schemes. The appearance follows the system's light or dark setting unless you choose one.
 - **Screens**: very wide windows (4K) show the plot beside the other tabs and use larger text. An upright iPad stacks code, console and plot. On a phone, one row holds the run buttons, which give way to the status and Stop while R works, and the ⋮ menu holds the rest. Touch devices get larger targets and a row of R symbols above the on-screen keyboard. The − and + buttons change the zoom.
 - **Packages at start**: ggplot2, dplyr, tibble and tidyr. Press Skip to stop that once, or switch it off under Packages. The list is `e$core` in `index.html`. `library(tidyverse)` attaches all nine core packages and downloads the missing ones first, `webr::install("tidyverse")` fetches the full bundle. Any other package is installed on the first `library()` call.
+- **Quarto and R Markdown**: open or create `.qmd` and `.Rmd` files (press +). Every R chunk has a Run button, Run line works inside chunks, and Run all runs them all except those with `eval: false`. Report runs the document with knitr and shows it as a page that you can save as one HTML file. It covers headings, tables, figures with captions, formulas, inline R, callouts and a table of contents. Chunks see the variables of your session. Cross-references (`@fig-x`), citations, tabsets, other languages and PDF or Word output need Quarto itself.
+- **Help while you type**: the arguments of the current function appear below the script, with the current one highlighted. Syntax errors are underlined and explained there.
+- **Kept between sessions**: variables (up to 64 MB), files (up to 256 MB) and loaded packages come back after a reload. Restart R clears the variables. Switch it off under Environment. Two open windows share one store, the last run wins.
 - **Console**: a real R session with history, multi-line input and the same suggestions.
 - **Plot** (first tab, bottom right): history of the last 40 plots, redraw on resize, PNG export.
 - **Other tabs**: environment, files (upload, download, import of CSV, Excel and RDS with separator, decimal mark and encoding detected for CSV), packages, data viewer, R help.
@@ -35,6 +38,7 @@ An internet connection is needed for R itself (`webr.r-wasm.org`), packages (`re
 | Shift+Alt+M | Insert the base R pipe `\|>` |
 | Ctrl+Shift+C, Ctrl+/ | Toggle comment |
 | Ctrl+F | Search in the script |
+| Ctrl+Alt+I | Insert an R chunk (Quarto, R Markdown) |
 | Ctrl+S | Download the script |
 | Ctrl+L | Clear the console |
 | Esc, Ctrl+. | Stop |
@@ -46,19 +50,12 @@ Commands entered while R is busy wait and run in order. A script stops at the fi
 
 ## Hosting
 
-Any static web server works. To interrupt R without restarting the session, the server must use HTTPS (or localhost) and send these two headers. For nginx:
+Any static web server with HTTPS works, including GitHub Pages. Interrupting R and `readline()` need the headers `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. The service worker adds them, so the server does not have to.
 
-```nginx
-add_header Cross-Origin-Opener-Policy  "same-origin"  always;
-add_header Cross-Origin-Embedder-Policy "require-corp" always;
-```
-
-GitHub Pages cannot send them. The IDE works there, but Stop restarts R.
-
-To host webR yourself, change `WEBR_URL` in `index.html`.
+To host webR yourself, change `WEBR_URL` in `index.html` and `HOSTS` in `sw.js`.
 
 ## Limits
 
-- Variables and uploaded files are lost on reload. Scripts are kept.
+- Everything is stored in this browser only. Clearing the browser data removes it, so save important scripts and files.
 - Only packages built for webR can be installed. Packages that compile code at run time, such as `rstan` and `brms`, do not work.
 - R is slower than on the desktop and has less memory.

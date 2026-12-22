@@ -177,6 +177,7 @@ kbd{font:inherit;font-size:.8125rem;border:1px solid var(--line);border-radius:5
 #cheat section button{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;border:0;background:none;text-align:left;break-inside:avoid;padding:.35rem .4rem;white-space:normal}
 #cheat section button:hover{background:var(--soft)}#cheat code{font-family:var(--mono);font-variant-ligatures:none;color:var(--acc)}
 @media(min-width:701px) and (max-width:1100px) and (orientation:portrait){#status[data-s=idle]{font-size:0;gap:0}.zoom button{padding-inline:.5rem}.zoom button:nth-child(2){min-width:3.3rem}}
+.chk{display:flex;gap:.5rem;align-items:center;flex:1 1 14rem}.row .chk input[type=checkbox]{flex:none;width:1.15rem;min-height:0;height:1.15rem}
 /* One height for every control. Selects are drawn here because Safari ignores the height of its own. */
 :root{--h:2.1rem}
 button,select,.row input:not([type=checkbox]){height:var(--h);min-height:0;line-height:1.2}
@@ -194,7 +195,7 @@ header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
  td button,#slist li button,#tip button,#out button{min-height:44px}#tip button{min-width:44px}td{vertical-align:middle}
  #mnav button{min-height:var(--h)}.CodeMirror-hint{min-height:44px;align-items:center}
  .grip{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0}
- #tidyAuto{width:1.5rem!important;height:1.5rem!important}label:has(#tidyAuto){min-height:44px}
+ .row .chk input[type=checkbox]{width:1.5rem;height:1.5rem}.chk{min-height:44px}
 }
 @media(pointer:coarse) and (min-width:701px) and (max-width:1100px) and (orientation:portrait){
  header{gap:.4rem;padding-inline:.5rem}header button{padding-inline:.5rem}header select{width:5.6rem;padding:0 1.4rem 0 .5rem;background-position:right .45rem center}.zoom button:nth-child(2){min-width:3.4rem}
@@ -282,7 +283,7 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
       <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
-      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="tidyAuto" style="flex:none;width:1.15rem;min-height:0;height:1.15rem">Load ggplot2, dplyr, tibble and tidyr when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
+      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label class="chk"><input type="checkbox" id="tidyAuto">Load ggplot2, dplyr, tibble and tidyr when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
       <div class="body" id="data" hidden><div class="empty">Click a data frame under Environment, or run View(x)</div></div>
       <div class="body" id="helpT" hidden><form class="row" id="hform"><input id="hname" aria-label="Help topic" placeholder="lm"><button>Show help</button></form><div id="help"></div></div>
     </section>
@@ -292,6 +293,17 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd" hidden><input type="file" id="fUp" multiple hidden>
 <script>
+// The service worker keeps R on the device and makes Stop work on GitHub Pages. The headers it adds only count after a reload, so the very first visit loads twice.
+window.swReady=(async()=>{try{
+  if(!('serviceWorker' in navigator)||!isSecureContext)return;
+  const sw=navigator.serviceWorker,K='ride.isolated';
+  await sw.register('sw.js',{updateViaCache:'none'});
+  if(crossOriginIsolated){sessionStorage.removeItem(K);return}
+  if(sessionStorage.getItem(K))return;
+  if(!sw.controller)await Promise.race([new Promise(r=>sw.addEventListener('controllerchange',r,{once:true})),new Promise(r=>setTimeout(r,8000))]);
+  if(!sw.controller)return;
+  sessionStorage.setItem(K,1);location.reload();await new Promise(()=>{});
+}catch(e){console.warn('No service worker:',e)}})();
 // Phone: one row of run controls, everything else in the menu. Runs before the libraries load, so the layout does not jump.
 {const g=i=>document.getElementById(i),q=matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)'),m=g('menu'),b=g('menuBtn'),lab=i=>g(i).parentNode,
   groups=[[g('open'),g('save'),g('wrap')],[document.querySelector('.zoom'),lab('scheme'),lab('theme')],[g('restart'),g('keysHelp')]],
@@ -583,6 +595,30 @@ e$tidy_on <- function(pkgs = e$core) {
   for (p in pkgs) suppressWarnings(suppressPackageStartupMessages(base::library(p, character.only = TRUE, warn.conflicts = FALSE)))
   paste(paste(pkgs, vapply(pkgs, function(p) as.character(utils::packageVersion(p)), "")), collapse = ", ")
 }
+# Variables and files are kept in the browser between sessions.
+e$home <- getwd()
+e$snap <- function(max) {
+  g <- globalenv(); n <- ls(g, all.names = TRUE)
+  n <- n[!vapply(n, bindingIsActive, NA, env = g)]
+  base <- c("stats", "graphics", "grDevices", "utils", "datasets", "methods", "base", "webr", e$core)
+  p <- paste(rev(setdiff(.packages(), base)), collapse = e$RS)
+  if (!length(setdiff(n, ".Random.seed"))) return(paste("0", p, sep = e$FS))
+  if (sum(vapply(n, function(i) as.numeric(utils::object.size(get(i, g))), 0)) > max) return("big")
+  f <- "/tmp/.ide.rda"
+  suppressWarnings(save(list = n, envir = g, file = f, compress = FALSE))
+  if (file.size(f) > max) { unlink(f); return("big") }
+  paste(length(setdiff(n, ".Random.seed")), p, sep = e$FS)
+}
+e$load <- function(pkgs) {
+  bad <- character()
+  for (p in setdiff(pkgs[nzchar(pkgs)], .packages())) if (inherits(try(suppressWarnings(suppressPackageStartupMessages(library(p, character.only = TRUE))), silent = TRUE), "try-error")) bad <- c(bad, p)
+  if (file.exists("/tmp/.ide.rda")) load("/tmp/.ide.rda", envir = globalenv())
+  paste(bad, collapse = ", ")
+}
+e$files <- function() {
+  f <- setdiff(list.files(e$home, recursive = TRUE, all.files = TRUE), "default.profraw"); i <- file.info(file.path(e$home, f))
+  paste(c(e$home, vapply(seq_along(f), function(k) paste(f[k], format(i$size[k], scientific = FALSE), as.numeric(i$mtime[k]), sep = e$FS), "")), collapse = e$RS)
+}
 e$width <- function(n) { options(width = n); "" }
 e$dev <- function(...) { webr::canvas(width = e$w, height = e$h); grDevices::dev.control("enable") }
 e$resize <- function(w, h) {
@@ -635,9 +671,9 @@ const call=(expr,env)=>webR.evalRString(expr,env?{env}:{});
 // Phone toolbar: a quick line does not swap the buttons, a longer run shows status and Stop
 let slowOn=0,slowOff=0;
 function slow(b){const h=$('stop').parentNode;clearTimeout(slowOff);if(b&&!ready)h.classList.add('slow');else if(b)slowOn||=setTimeout(()=>h.classList.add('slow'),400);else slowOff=setTimeout(()=>{clearTimeout(slowOn);slowOn=0;h.classList.remove('slow')},120)}
-function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').classList.toggle('wait',!ready||(b&&rawPrompt==null));markSec();$('load').hidden=!b||rawPrompt!=null;if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':'Running…'):'Ready');slow(b);clearInterval(clock);if(b){since=Date.now();clock=setInterval(tick,1000)}else setTimeout(next)}
-let clock,since=0;
-function tick(){if(!ready||tidying||!busy||rawPrompt!=null)return;const t=Math.floor((Date.now()-since)/1000);status('busy','Running…'+(t>1?` ${t} s`:'')+(ahead.length?`, ${ahead.length} waiting`:''))}
+function setBusy(b){busy=b;for(const i of ['run','runAll'])$(i).disabled=!ready||b;$('stop').disabled=!ready||!b;$('cin').classList.toggle('wait',!ready||(b&&rawPrompt==null));markSec();$('load').hidden=!b||rawPrompt!=null;if(ready)status(b?'busy':'idle',b?(rawPrompt!=null?'Waiting for input':doing):'Ready');slow(b);clearInterval(clock);if(b){since=Date.now();clock=setInterval(tick,1000)}else setTimeout(next)}
+let clock,since=0,doing='Running…';
+function tick(){if(!ready||tidying||!busy||rawPrompt!=null)return;const t=Math.floor((Date.now()-since)/1000);status('busy',doing+(t>1?` ${t} s`:'')+(ahead.length?`, ${ahead.length} waiting`:''))}
 let tidying=false;
 async function tidyverse(my){
   tidying=true;$('stop').lastChild.textContent='Skip';
@@ -650,8 +686,9 @@ async function tidyverse(my){
   finally{if(my==gen){tidying=false;$('stop').lastChild.textContent='Stop';toEnd()}}
 }
 async function start(){
-  const my=++gen;ready=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
+  const my=++gen;ready=false;keepOk=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
   try{
+    await window.swReady;if(my!=gen)return;
     lib||=await import(WEBR_URL+'webr.mjs');
     const w=new lib.WebR({baseUrl:WEBR_URL,interactive:true});webR=w;
     let first;const booted=new Promise(r=>first=r);
@@ -662,7 +699,7 @@ async function start(){
     await w.evalRVoid(SETUP,{env:{SAB:sab}});
     if(my!=gen)return;
     ready=true;print(`R ${w.versionR} on webR ${w.version}. `+(sab?'':'Stop restarts the session here, see README for interrupt support.'),'note');
-    await size();await width();await refresh();setBusy(true);if(store.get('tidy',true))await tidyverse(my);if(my!=gen)return;await refresh();setBusy(false);
+    await size();await width();const files=await putFiles(my);await refresh();setBusy(true);if(store.get('tidy',true))await tidyverse(my);if(my!=gen)return;await putVars(my,files);if(my!=gen)return;keepOk=true;await refresh();setBusy(false);
   }catch(e){if(my!=gen)return;console.error(e);status('error','R could not start');print('Could not start R: '+(e?.message||e)+'\nThe first start needs an internet connection to webr.r-wasm.org.','err')}
 }
 
@@ -682,10 +719,59 @@ async function onPrompt(p){
   if(queue.length){feed(p);return}
   if(p=='> '){const g=gen;try{
     // Brings out text that did not end in a line break, such as cat("abc").
-    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false)}
+    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false);laterKeep()}
   else{rawPrompt=p;setPrompt(p);setBusy(true)}
   toEnd();if(refocus)con.focus()
 }
+/* ---------- keeping variables and files between sessions ---------- */
+// Stored in IndexedDB after every run. Reloading brings them back, Restart R clears the variables.
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('ride',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});DB.catch(()=>{});
+const idb=(mode,f)=>DB.then(d=>new Promise((ok,no)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)}));
+const MAXVARS=64e6,MAXFILES=256e6;
+let keepOk=false,keepT,keeping=false,dirty=false,known=new Map();const said=new Set;
+const keepOn=()=>store.get('keep',true);
+const sayOnce=t=>{if(!said.has(t)){said.add(t);print(t,'note')}};
+const laterKeep=()=>{dirty=true;clearTimeout(keepT);keepT=setTimeout(keep,1000)};
+async function keep(){
+  if(!dirty||!keepOk||!ready||!keepOn())return;if(busy||keeping){clearTimeout(keepT);keepT=setTimeout(keep,1000);return}
+  const g=gen;keeping=true;dirty=false;
+  try{
+    const [home,...fs]=(await call('.ide$files()')).split(RS).map(x=>x.split(FS)),now=new Map();let sum=0,big=false;
+    for(const [n,size,time] of fs){if(!n)continue;sum+=+size;if(sum>MAXFILES){big=true;sum-=+size;continue}
+      const k=size+'/'+time;if(known.get(n)!=k){const data=(await webR.FS.readFile(home[0]+'/'+n)).slice();if(g!=gen)return;await idb('readwrite',s=>s.put({data},'file:'+n))}now.set(n,k)}
+    if(big)sayOnce('The files together exceed 256 MB. The largest are not kept when the app is closed.');
+    if(g!=gen)return;
+    for(const n of known.keys())if(!now.has(n))await idb('readwrite',s=>s.delete('file:'+n));known=now;
+    const r=await call('.ide$snap(max)',{max:MAXVARS});if(g!=gen)return;
+    if(r=='big'){await idb('readwrite',s=>s.delete('vars'));return sayOnce('The variables exceed 64 MB and are not kept when the app is closed. saveRDS() writes a large object to a file, which is kept.')}
+    const [n,p]=r.split(FS),data=+n?(await webR.FS.readFile('/tmp/.ide.rda')).slice():null;if(g!=gen)return;
+    await idb('readwrite',s=>s.put({n:+n,pkgs:p?p.split(RS):[],data},'vars'));
+    navigator.storage?.persist?.().catch(()=>{});
+  }catch(e){if(g==gen){console.warn(e);sayOnce('Variables or files could not be stored in this browser: '+(e?.message||e))}}
+  finally{keeping=false}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty&&!busy){clearTimeout(keepT);keep()}});
+const forget=()=>idb('readwrite',s=>s.clear()).catch(()=>{});
+async function putFiles(my){known=new Map();if(!keepOn())return 0;let n=0;
+  try{const names=(await idb('readonly',s=>s.getAllKeys())).filter(k=>k.startsWith('file:')),home=await call('.ide$home');
+    for(const k of names){const f=await idb('readonly',s=>s.get(k));if(my!=gen)return n;const path=k.slice(5);let d=home;
+      for(const q of path.split('/').slice(0,-1)){d+='/'+q;try{await webR.FS.mkdir(d)}catch{}}
+      await webR.FS.writeFile(home+'/'+path,f.data);n++}
+    for(const x of (await call('.ide$files()')).split(RS).slice(1)){const [a,b,c]=x.split(FS);if(names.includes('file:'+a))known.set(a,b+'/'+c)}
+  }catch(e){console.warn(e);print('The files of the last session could not be restored: '+(e?.message||e),'err')}
+  return n}
+async function putVars(my,files){if(!keepOn())return;
+  let v;try{v=await idb('readonly',s=>s.get('vars'))}catch{return}
+  const parts=[];
+  if(v&&(v.data||v.pkgs.length)){status('busy',doing='Restoring variables…');
+    try{if(v.data)await webR.FS.writeFile('/tmp/.ide.rda',v.data);const bad=await call('.ide$load(p)',{p:v.pkgs.length?v.pkgs:['']});if(my!=gen)return;
+      if(v.n)parts.push(v.n+(v.n==1?' variable':' variables'));if(bad)print('These packages of the last session could not be loaded: '+bad,'note')}
+    catch(e){if(my!=gen)return;console.warn(e);
+      if(v.data){await webR.FS.writeFile(await call('.ide$home')+'/last-session.RData',v.data);print('The variables of the last session could not be restored ('+(e?.message||e)+'). They are in the file last-session.RData, load("last-session.RData") tries again.','err')}}
+    finally{doing='Running…'}}
+  if(files)parts.push(files+(files==1?' file':' files'));if(parts.length)print('Restored from the last session: '+parts.join(' and ')+'.','note')}
+const envRow=el('div',{className:'row cap'},el('label',{className:'chk'},el('input',{type:'checkbox',id:'keepVars',checked:keepOn(),onchange:e=>{store.set('keep',e.target.checked);if(e.target.checked){known=new Map();laterKeep()}else forget()}}),'Keep variables and files when the app is closed'),
+  el('button',{textContent:'Remove all variables',onclick:()=>{if(ready&&!busy&&confirm('Remove all variables?'))send('rm(list = ls())')}}));
+
 let refocus=false;
 function feed(p){const l=queue.shift();print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
 function send(code){if(!ready||busy)return;if(phone.matches)view('con');queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
@@ -716,10 +802,10 @@ const runAll=()=>job(async()=>{if(cm.getValue().trim()){refocus=false;await runC
 const install=n=>{if(ready&&!busy){view('con');send(`webr::install(c(${n.map(x=>JSON.stringify(x)).join(', ')}))`)}};
 function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];ahead=[];
   if(sab){webR.interrupt();return}
-  if(confirm('This page cannot interrupt R, so stopping restarts the session. Variables and uploaded files are lost. Restart?'))restart()}
-function restart(){if(!lib){saveS();return location.reload()}gen++;ahead=[];lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
+  if(confirm('This page cannot interrupt R, so stopping restarts the session. '+(keepOn()?'Variables and files return as they were before this run.':'Variables and files are lost.')+' Restart?'))restart(true)}
+async function restart(vars){const g=gen;if(!vars)try{await idb('readwrite',s=>s.delete('vars'))}catch{}if(g!=gen)return;if(!lib){saveS();return location.reload()}gen++;ahead=[];lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
 $('run').onclick=()=>{runLine();tip('run')};$('runAll').onclick=runAll;$('stop').onclick=stop;
-$('restart').onclick=()=>{if(!ready||confirm('Restart R? Variables and uploaded files are lost, your scripts are kept.'))restart()};
+$('restart').onclick=()=>{if(!ready||confirm('Restart R? All variables are removed'+(keepOn()?', files and scripts are kept.':', uploaded files too. Your scripts are kept.')))restart()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=(e.ctrlKey||e.metaKey&&apple)&&!e.altKey; // not the Windows key, not AltGr
   if(c&&k=='s'){e.preventDefault();saveFile()}
   else if(c&&e.ctrlKey&&k=='l'){e.preventDefault();clearCon()}
@@ -896,10 +982,10 @@ const rname=n=>/^((([A-Za-z]|[.][._A-Za-z])[._A-Za-z0-9]*)|[.])$/.test(n)?n:'`'+
 async function refresh(){
   const [v,wd,f,h]=(await call('.ide$state()')).split('\x1d');
   const vs=v?v.split(RS).map(r=>r.split(FS)):[],fs=f?f.split(RS).map(r=>r.split(FS)):[];
-  $('env').replaceChildren(vs.length?table(['Name','Type','Value'],vs.map(([n,c,d,t])=>[t?link(n,()=>send(`View(${rname(n)})`),'Show data'):n,c,d])):el('div',{className:'empty',textContent:'No variables yet'}));
+  $('env').replaceChildren(envRow,vs.length?table(['Name','Type','Value'],vs.map(([n,c,d,t])=>[t?link(n,()=>send(`View(${rname(n)})`),'Show data'):n,c,d])):el('div',{className:'empty',textContent:'No variables yet'}));
   $('wd').textContent=wd;
   $('flist').replaceChildren(fs.length?table(['File','Size',''],fs.map(([n,s])=>[s!='dir'&&/\.(r|csv|tsv|txt|xlsx?|rds|rda|rdata)$/i.test(n)?link(n,()=>useFile(n,wd),/\.r$/i.test(n)?'Open in editor':'Insert import code'):n,s=='dir'?'folder':(+s).toLocaleString()+' B',
-    s=='dir'?'':el('span',{},link('Download',async()=>download(new Blob([await webR.FS.readFile(wd+'/'+n)]),n)),link('Delete',async()=>{if(!busy&&confirm(`Delete "${n}" from the R session?`)){await webR.FS.unlink(wd+'/'+n);refresh()}}))])):el('div',{className:'empty',textContent:'No files. Upload or drop files here, they stay in this browser.'}));
+    s=='dir'?'':el('span',{},link('Download',async()=>download(new Blob([await webR.FS.readFile(wd+'/'+n)]),n)),link('Delete',async()=>{if(!busy&&confirm(`Delete "${n}" from the R session?`)){await webR.FS.unlink(wd+'/'+n);refresh();laterKeep()}}))])):el('div',{className:'empty',textContent:'No files. Upload or drop files here, they stay in this browser.'}));
   if(h){$('help').textContent=h;tool('helpT');$('helpT').scrollTop=0;if(phone.matches)view('more')}
 }
 async function useFile(n,wd){
@@ -916,7 +1002,7 @@ async function useFile(n,wd){
       code=`${v} <- read.csv(${q}${sep==','?'':`, sep = ${sep=='\t'?'"\\t"':'";"'}`}${dec?', dec = ","':''}${e})`}}
   view('con');setInp(code);con.focus()}
 async function upload(list){if(!ready||busy)return print('R is busy, try the upload again when it is ready.','note');const wd=$('wd').textContent;
-  for(const f of list){await webR.FS.writeFile(wd+'/'+f.name.replace(/[/\\]/g,'_'),new Uint8Array(await f.arrayBuffer()))}await refresh();tool('files')}
+  for(const f of list){await webR.FS.writeFile(wd+'/'+f.name.replace(/[/\\]/g,'_'),new Uint8Array(await f.arrayBuffer()))}await refresh();tool('files');laterKeep()}
 $('upload').onclick=()=>$('fUp').click();$('fUp').onchange=async e=>{const l=[...e.target.files];e.target.value='';await upload(l)};
 for(const [t,f] of [['dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('pMore').classList.add('drop')}}],['dragleave',()=>$('pMore').classList.remove('drop')],['drop',e=>{$('pMore').classList.remove('drop');if(e.dataTransfer.files.length){e.preventDefault();e.stopPropagation();upload([...e.dataTransfer.files])}}]])document.addEventListener(t,f,true);
 async function listPkgs(){if(!ready||busy)return;const r=(await call('.ide$pkgs()')).split(RS).map(x=>x.split(FS));

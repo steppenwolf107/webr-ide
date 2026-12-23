@@ -8,15 +8,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="R IDE">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231c5fb0'/%3E%3Cpath d='M196 366C250 366 262 170 316 170S382 366 436 366Z' fill='%238fc0fa'/%3E%3Cpath d='M92 166l92 90-92 90' fill='none' stroke='%23fff' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M196 366C250 366 262 170 316 170S382 366 436 366' fill='none' stroke='%23fff' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" integrity="sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/dialog/dialog.css" integrity="sha384-md19vSE9P4AgqWc2VTrqi+l5aPSvW1m6Fojz+kEpMvFCgZfSY7TB8vcUp6o6ncKU" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/hint/show-hint.css" integrity="sha384-kRjsHewXHC/tDWR5ARIYrr4L9IxbrrwQK6SDeJhyeC1zxtq7P9RYvyBp/H8lah6U" crossorigin="anonymous">
 <style>
-:root{color-scheme:light;--bg:#e9ebee;--pane:#fff;--bar:#f5f6f8;--line:#d5d9df;--ink:#1c2127;--dim:#5d6773;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
+/* Shared look of Feder, R IDE and Schematic Editor: same greys, font and corners, only the accent differs */
+:root{color-scheme:light;--bg:#eff1f3;--pane:#fff;--bar:#f6f7f9;--line:#d8dce1;--ink:#1b2127;--dim:#5b6570;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
  --warn:#a04a00;--sh:0 1px 2px #1c21270f;--c1:#b3261e;--c2:#23713d;--c3:#8a5a00;--c4:#1c5fb0;--c5:#8a2f8f;--c6:#0b6e78;--mono:"Cascadia Mono",ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",monospace;--x:54%;--y:46%;--p:56%;--xp:37%;--yp:36%}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1114;--pane:#181b1f;--bar:#20242a;--line:#323840;--ink:#e3e7ec;--dim:#98a3b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--warn:#f0b27a;--sh:none;--c1:#ff9088;--c2:#85d19c;--c3:#e6c36a;--c4:#7db4f5;--c5:#d9a1e6;--c6:#73d0d8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121518;--pane:#1a1e22;--bar:#21262b;--line:#343b42;--ink:#e5e9ed;--dim:#9aa5b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--warn:#f0b27a;--sh:none;--c1:#ff9088;--c2:#85d19c;--c3:#e6c36a;--c4:#7db4f5;--c5:#d9a1e6;--c6:#73d0d8}
 /* Code colour schemes: keyword, string, number, comment, function, argument, operator, three bracket levels, editor ground */
 :root{--kw:#8a2f8f;--str:#23713d;--num:#a04a00;--com:#65707b;--fn:#1c5fb0;--arg:#7a5200;--op:#4a5561;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
 :root[data-theme=dark]{--kw:#d9a1e6;--str:#9ad3a5;--num:#f0b27a;--com:#8f9aa7;--fn:#8fc0fa;--arg:#e0c589;--op:#b5c0cc;--b1:var(--ink);--b2:var(--ink);--b3:var(--ink);--ebg:var(--pane);--eg:var(--bar)}
@@ -36,7 +38,7 @@
 [hidden]{display:none!important}
 body{margin:0;height:var(--vh,100%);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:0.875rem/1.45 system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
-button,select{background:var(--pane);border:1px solid var(--line);border-radius:0.375rem;padding:0.25rem 0.625rem;cursor:pointer;white-space:nowrap}
+button,select{background:var(--pane);border:1px solid var(--line);border-radius:0.5rem;padding:0.25rem 0.625rem;cursor:pointer;white-space:nowrap}
 @media(hover:hover){button:hover:not(:disabled),select:hover{border-color:var(--acc)}}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -67,7 +69,7 @@ main{flex:1;min-height:0;display:flex;padding:0 0.5rem 0.5rem}
 #work{flex:1;min-height:0;display:flex;position:relative}#editor{flex:1;min-height:0;position:relative}
 #secs{flex:0 0 13.125rem;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bar)}
 #slist{flex:1;overflow:auto;margin:0;padding:0.375rem;list-style:none;position:relative}
-#slist li{display:flex;align-items:center;border-radius:0.375rem;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+#slist li{display:flex;align-items:center;border-radius:0.5rem;border:1px solid transparent;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
 #slist li:hover{background:var(--soft)}#slist li.cur{background:var(--pane);border-color:var(--line);font-weight:600}
 #slist li.drag{opacity:.45}#slist.on li{cursor:grabbing}
 #slist li.before::before,#slist li.after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--acc)}#slist li.before::before{top:-3px}#slist li.after::after{bottom:-3px}
@@ -97,7 +99,7 @@ div.CodeMirror span.CodeMirror-matchingbracket{color:var(--ink);background:var(-
 #cin{display:flex;gap:0.5rem}#prompt{color:var(--acc);white-space:pre}
 #inp{flex:1}
 #inp .CodeMirror{height:auto;background:none;font:inherit}#inp .CodeMirror-lines,#inp pre.CodeMirror-line{padding:0}
-.CodeMirror-hints{max-height:15em;min-width:14.375rem;border-radius:0.375rem;box-shadow:0 0.25rem 0.875rem #0003}
+.CodeMirror-hints{max-height:15em;min-width:14.375rem;border-radius:0.5rem;box-shadow:0 0.25rem 0.875rem #0003}
 .CodeMirror-hint{display:flex;gap:1.125rem;justify-content:space-between;max-width:none;padding:1px 1.125rem 1px 0.5rem}
 .CodeMirror-hint small{color:var(--dim);font:0.75rem/1.7 system-ui,sans-serif}.CodeMirror-hint-active small{color:inherit}
 #plotT{display:flex;flex-direction:column;overflow:hidden}#pbar{padding:3px 0.5rem;border-bottom:1px solid var(--line)}#pbar .sp{flex:1}
@@ -111,7 +113,7 @@ th{position:sticky;top:0;background:var(--bar);font-weight:600}
 #env td:last-child{overflow-wrap:anywhere;color:var(--dim)}
 td button{padding:1px 0.4375rem}td:first-child>button{margin-left:-8px;color:var(--acc)}
 .row{display:flex;gap:0.375rem;padding:0.5rem;flex-wrap:wrap;align-items:center}
-.row input{flex:1 1 8.75rem;background:var(--pane);border:1px solid var(--line);border-radius:0.375rem;padding:0.25rem 0.5rem}
+.row input{flex:1 1 8.75rem;background:var(--pane);border:1px solid var(--line);border-radius:0.5rem;padding:0.25rem 0.5rem}
 #help{font:0.8125rem/1.5 var(--mono);white-space:pre-wrap;padding:0.625rem}
 .drop{outline:3px dashed var(--acc);outline-offset:-6px}
 #mnav{display:none}
@@ -167,7 +169,7 @@ html{touch-action:pan-x pan-y}
 #inp .CodeMirror-scroll{overflow:hidden!important}
 /* Zoom, shortcuts */
 .zoom{display:flex}.zoom button{padding-inline:.7rem;justify-content:center}.zoom button+button{margin-left:-1px}
-.zoom button:first-child{border-radius:6px 0 0 6px}.zoom button:nth-child(2){border-radius:0;min-width:3.9rem;font-variant-numeric:tabular-nums}.zoom button:last-child{border-radius:0 6px 6px 0}
+.zoom button:first-child{border-radius:8px 0 0 8px}.zoom button:nth-child(2){border-radius:0;min-width:3.9rem;font-variant-numeric:tabular-nums}.zoom button:last-child{border-radius:0 8px 8px 0}
 #tip{position:absolute;right:.9rem;bottom:.9rem;z-index:6;display:flex;align-items:center;gap:.5rem;background:var(--ink);color:var(--pane);border-radius:8px;padding:.3rem .4rem .3rem .8rem;max-width:calc(100% - 1.8rem);box-shadow:0 4px 14px #0004}
 #tip button{background:none;border:0;color:inherit;min-height:2rem}#tip kbd{border-color:currentColor;background:none;color:inherit}
 kbd{font:inherit;font-size:.8125rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .4rem;background:var(--bar);white-space:nowrap}
@@ -181,17 +183,17 @@ kbd{font:inherit;font-size:.8125rem;border:1px solid var(--line);border-radius:5
 /* One height for every control. Selects are drawn here because Safari ignores the height of its own. */
 :root{--h:2.1rem}
 button,select,.row input:not([type=checkbox]){height:var(--h);min-height:0;line-height:1.2}
-select{-webkit-appearance:none;appearance:none;border-radius:6px;text-overflow:ellipsis;background:var(--pane) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237b8794' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .65rem center/.65rem}
+select{-webkit-appearance:none;appearance:none;border-radius:8px;text-overflow:ellipsis;background:var(--pane) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237b8794' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .65rem center/.65rem}
 header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
 #keysHelp,.zoom button:not(#zVal),#new,#prev,#next{min-width:var(--h);padding-inline:0;justify-content:center}
 #cheat section button{height:auto;min-height:var(--h)}td button,#out button{height:auto}
 @media(pointer:coarse){
  :root{--h:max(44px,2.75rem)}
  button{min-width:44px}#secs{flex-basis:max(14rem,224px)}
- button,select{font-size:.9375rem;border-radius:9px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+ button,select{font-size:.9375rem;border-radius:8px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
  button:active:not(:disabled),select:active{background-color:var(--soft);border-color:var(--acc)}button.pri:active:not(:disabled){background:var(--acc);opacity:.75}
  header{gap:.6rem;padding:.5rem .75rem}.bar{gap:.4rem}.row{gap:.6rem}#sbar{gap:.4rem}
- .zoom button:first-child{border-radius:9px 0 0 9px}.zoom button:nth-child(2){border-radius:0}.zoom button:last-child{border-radius:0 9px 9px 0}
+ .zoom button:first-child{border-radius:8px 0 0 8px}.zoom button:nth-child(2){border-radius:0}.zoom button:last-child{border-radius:0 8px 8px 0}
  td button,#slist li button,#tip button,#out button{min-height:44px}#tip button{min-width:44px}td{vertical-align:middle}
  #mnav button{min-height:var(--h)}.CodeMirror-hint{min-height:44px;align-items:center}
  .grip{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0}
@@ -233,7 +235,7 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 #menu #keysHelp::after{content:"Shortcuts"}#menu #keysHelp span{display:none}
 .compact .tabs{scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}
 @media(max-width:700px){
- #mnav{gap:0;margin:0 .5rem .375rem;padding:0;background:var(--pane);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+ #mnav{gap:0;margin:0 .5rem .375rem;padding:0;background:var(--pane);border:1px solid var(--line);border-radius:8px;overflow:hidden}
  #mnav button{border:0;border-radius:0;background:none;color:var(--dim)}#mnav button+button{border-left:1px solid var(--line)}
  #mnav button[aria-pressed=true]{background:var(--soft);color:var(--acc);font-weight:600}
 }
@@ -364,7 +366,7 @@ const FS='\x1f',RS='\x1e';
 
 /* ---------- theme, layout ---------- */
 const sysDark=matchMedia('(prefers-color-scheme:dark)');
-const setTheme=()=>{const v=$('theme').value;document.documentElement.dataset.theme=v=='system'?(sysDark.matches?'dark':'light'):v};
+const setTheme=()=>{const v=$('theme').value;document.documentElement.dataset.theme=v=='system'?(sysDark.matches?'dark':'light'):v;document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme=='dark'?'#1a1e22':'#ffffff'};
 $('theme').value=store.get('appearance','system');if(!$('theme').value)$('theme').value='system';setTheme();
 sysDark.addEventListener('change',setTheme);
 $('theme').onchange=()=>{setTheme();store.set('appearance',$('theme').value)};

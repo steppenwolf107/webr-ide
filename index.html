@@ -246,6 +246,7 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 @media(pointer:coarse){.CodeMirror-line .runc{padding:.35rem .8rem;margin-block:.15rem}}
 #newm{position:fixed;z-index:25;display:flex;flex-direction:column;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:.25rem;box-shadow:0 12px 40px #0005}#newm button{border:0;background:none;text-align:left}#newm button:hover{background:var(--soft)}
 #rep{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;padding:1rem;background:#0006}#rep>div{display:flex;flex-direction:column;width:min(62rem,100%);background:var(--pane);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#repHint{margin:0;padding:.5rem .75rem;background:var(--soft);border-bottom:1px solid var(--line);font-size:.875rem}
 #rep iframe{flex:1;border:0;background:#fff;width:100%}#rep .bar{padding:.375rem .5rem;gap:.5rem}#rep .bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){#rep{padding:0}#rep>div{border:0;border-radius:0}}
 /* Results below a chunk */
@@ -325,7 +326,7 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 <div id="cheat" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden><div></div></div>
 <div id="newm" role="menu" hidden><button role="menuitem">R script</button><button role="menuitem">Quarto document</button></div>
 <div id="printout"></div>
-<div id="rep" role="dialog" aria-modal="true" aria-label="Report" hidden><div><div class="bar"><b></b><span class="sp"></span><button id="repPdf">PDF</button><button id="repSave" class="pri">Save HTML</button><button id="repClose">Close</button></div><iframe sandbox="allow-same-origin allow-popups" title="Report"></iframe></div></div>
+<div id="rep" role="dialog" aria-modal="true" aria-label="Report" hidden><div><div class="bar"><b></b><span class="sp"></span><button id="repPdf">PDF</button><button id="repSave" class="pri">Save HTML</button><button id="repClose">Close</button></div><p id="repHint" role="status" hidden>No print dialog? Press Save HTML, open the file or its share menu, and print it to PDF from there.</p><iframe sandbox="allow-same-origin allow-popups" title="Report"></iframe></div></div>
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd,.rmd,.qmd,.md" hidden><input type="file" id="fUp" multiple hidden>
 <script>
@@ -1169,7 +1170,8 @@ async function toHtml(text,name,wd){
   return`<!DOCTYPE html>\n<html lang="${esc(Y.lang||'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${REPCSS}</style></head><body><header><h1>${esc(title)}</h1>${[Y.subtitle,Y.author,date].filter(Boolean).map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</header>${nav}${B.innerHTML}</body></html>`}
 const LIBS={marked:['marked@18.4.4/lib/marked.umd.js','sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU'],katex:['katex@0.19.1/dist/katex.min.js','sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE']};
 let reportHtml='';
-const closeReport=()=>{$('rep').hidden=true;$('printout').shadowRoot?.replaceChildren();$('rep').querySelector('iframe').srcdoc=''};
+const appTitle=document.title;
+const closeReport=()=>{$('rep').hidden=$('repHint').hidden=true;document.title=appTitle;document.body.classList.remove('printing');$('printout').shadowRoot?.replaceChildren();$('rep').querySelector('iframe').srcdoc=''};
 const report=()=>job(async()=>{if(!md())return;const g=gen,name=S.list[S.cur].name,text=cm.getValue(),top=yaml(text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)/)?.[1]||'');
   const opts=Object.entries(top).map(([k,v])=>[k.match(/^execute\.(echo|eval|warning|message|error|include)$/)?.[1],v]).filter(([k,v])=>k&&/^(true|false)$/i.test(v)).map(([k,v])=>k+'='+v.toUpperCase());
   doing='Creating the report…';setBusy(true);
@@ -1179,12 +1181,12 @@ const report=()=>job(async()=>{if(!md())return;const g=gen,name=S.list[S.cur].na
   catch(e){if(g!=gen)return;print('The report was not created: '+plain(String(e?.message||e)),'err');toEnd();if(phone.matches)view('con')}
   finally{if(g==gen){doing='Running…';failed=false;try{await refresh()}catch{}setBusy(false);laterKeep()}}},true);
 // PDF through the print dialog of the device: real text, sharp formulas, page breaks. The report sits in a shadow root, so its styles and those of the app stay apart.
-function toPrint(){const h=$('printout'),R=h.shadowRoot||h.attachShadow({mode:'open'}),D=new DOMParser().parseFromString(reportHtml,'text/html'),b=el('div',{className:'body'});b.append(...D.body.childNodes);
-  h.title='';h.dataset.t=D.title;R.replaceChildren(el('style',{textContent:REPCSS.replace(/(^|[{}])body\{/g,'$1.body{')}),b)}
-$('repPdf').onclick=()=>{const t=document.title;document.title=$('printout').dataset.t.replace(/[\\/:*?"<>|]/g,' ').trim()||'report';document.body.classList.add('printing');
-  const done=()=>{document.title=t;document.body.classList.remove('printing');removeEventListener('afterprint',done);removeEventListener('focus',late)},late=()=>setTimeout(done,1000);
-  addEventListener('afterprint',done);setTimeout(()=>addEventListener('focus',late),1500);
-  try{window.print()}catch(e){done();alert('This browser cannot print from here. Save the report as HTML, open it and print it to PDF.')}};
+async function toPrint(){const h=$('printout'),R=h.shadowRoot||h.attachShadow({mode:'open'}),D=new DOMParser().parseFromString(reportHtml,'text/html'),b=el('div',{className:'body'});b.append(...D.body.childNodes);
+  document.title=D.title.replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()||'report';document.body.classList.add('printing');R.replaceChildren(el('style',{textContent:REPCSS.replace(/(^|[{}])body\{/g,'$1.body{')}),b)
+  await Promise.all([...R.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))}
+// Safari and Firefox report the end of printing before the pages are drawn. So the page stays ready for printing until the report is closed.
+let printed=false;addEventListener('beforeprint',()=>printed=true);
+$('repPdf').onclick=()=>{printed=false;$('repHint').hidden=true;try{window.print()}catch(e){console.warn(e)}setTimeout(()=>{if(!printed&&!$('rep').hidden)$('repHint').hidden=false},2000)};
 $('report').onclick=report;$('repClose').onclick=closeReport;$('rep').onclick=e=>e.target==$('rep')&&closeReport();
 $('repSave').onclick=()=>download(new Blob([reportHtml],{type:'text/html'}),S.list[S.cur].name.replace(/\.\w+$/,'')+'.html');
 

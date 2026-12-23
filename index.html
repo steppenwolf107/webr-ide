@@ -248,6 +248,19 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 #rep{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;padding:1rem;background:#0006}#rep>div{display:flex;flex-direction:column;width:min(62rem,100%);background:var(--pane);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #rep iframe{flex:1;border:0;background:#fff;width:100%}#rep .bar{padding:.375rem .5rem;gap:.5rem}#rep .bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){#rep{padding:0}#rep>div{border:0;border-radius:0}}
+/* Results below a chunk */
+.cout{position:relative;margin:.35rem .75rem .75rem 0;border:1px solid var(--line);border-radius:8px;background:var(--pane);overflow:hidden;white-space:normal;cursor:auto}
+.cout>div{max-height:26rem;overflow:auto;padding:.5rem 2.75rem .5rem .75rem;font:.8125rem/1.45 var(--mono)}
+.cout>div>div{white-space:pre;min-height:1.45em}.cout .err{color:var(--err);white-space:pre-wrap}.cout .note{color:var(--dim);white-space:pre-wrap}
+.cout canvas{display:block;max-width:100%;max-height:25rem;height:auto;object-fit:contain;background:#fff;margin:.25rem 0}
+.cout>button{position:absolute;top:.25rem;right:.25rem;z-index:1;width:2rem;min-width:0;height:2rem;min-height:0;padding:0;border:0;background:var(--pane);color:var(--dim)}
+@media(pointer:coarse){.cout>button{width:44px;height:44px;top:0;right:0;background:none}}
+/* PDF: only the report is printed */
+#printout{display:none}
+@media print{@page{margin:18mm 16mm}
+ :root{color-scheme:light!important}
+ html,body{display:block!important;position:static!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:#fff!important;padding:0!important;margin:0!important}
+ body.printing>*{display:none!important}body.printing>#printout{display:block!important;color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 /* Arguments of the current call, and syntax errors */
 #assist{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--bar);border-top:1px solid var(--line);padding:.3rem .75rem;font:.8125rem/1.45 var(--mono);max-height:4.6em;overflow:auto;color:var(--dim)}
 #assist b{color:var(--ink)}#assist i{font-style:normal;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -311,7 +324,8 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 </main>
 <div id="cheat" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden><div></div></div>
 <div id="newm" role="menu" hidden><button role="menuitem">R script</button><button role="menuitem">Quarto document</button></div>
-<div id="rep" role="dialog" aria-modal="true" aria-label="Report" hidden><div><div class="bar"><b></b><span class="sp"></span><button id="repSave" class="pri">Save HTML</button><button id="repClose">Close</button></div><iframe sandbox="allow-same-origin allow-popups" title="Report"></iframe></div></div>
+<div id="printout"></div>
+<div id="rep" role="dialog" aria-modal="true" aria-label="Report" hidden><div><div class="bar"><b></b><span class="sp"></span><button id="repPdf">PDF</button><button id="repSave" class="pri">Save HTML</button><button id="repClose">Close</button></div><iframe sandbox="allow-same-origin allow-popups" title="Report"></iframe></div></div>
 <div id="keys" role="toolbar" aria-label="R symbols"></div>
 <input type="file" id="fOpen" accept=".R,.r,.txt,.Rmd,.rmd,.qmd,.md" hidden><input type="file" id="fUp" multiple hidden>
 <script>
@@ -487,10 +501,32 @@ function drawChunks(){const want=md()?rChunks():[],have=new Map();
   cm.operation(()=>{
     for(const m of chunkMarks){const p=m.doc==cm.getDoc()&&m.find();if(p&&!have.has(p.line)&&want.some(k=>k.open==p.line&&p.ch==cm.getLine(p.line).length))have.set(p.line,m);else m.clear()}
     chunkMarks=want.map(k=>have.get(k.open)||(()=>{const b=el('button',{className:'runc',textContent:'Run',title:'Run this chunk',tabIndex:-1});let m;
-      b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const p=m.find(),c=p&&rChunks().find(c=>c.open==p.line);if(c)job(async()=>{refocus=false;await runCode(chunkCode(c))},true)};
-      return m=cm.setBookmark({line:k.open,ch:cm.getLine(k.open).length},{widget:b,insertLeft:true,handleMouseEvents:true})})());
+      b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const p=m.find(),c=p&&rChunks().find(c=>c.open==p.line);if(!c)return;const w=!ready||busy||lock?boxOf(c):null;if(w){w.clear();w.add('Waiting for R…','note wait')}job(async()=>{refocus=false;const q=m.find(),c=m.doc==cm.getDoc()&&q&&rChunks().find(c=>c.open==q.line);if(c)await runChunks([c],true);else w?.clear()},false,w)};
+      return m=cm.setBookmark({line:k.open,ch:cm.getLine(k.open).length},{widget:b,insertLeft:true})})());
     const on=new Set;for(const k of want)for(let i=k.open;i<=k.close;i++)on.add(i);let i=0;
     cm.eachLine(h=>{const has=/\binchunk\b/.test(h.bgClass||'');if(on.has(i++)!=has)cm[has?'removeLineClass':'addLineClass'](h,'background','inchunk')})})}
+// Results below a chunk. They hang on its last line, so they move with the text.
+const grown=new ResizeObserver(l=>{for(const e of l){const w=e.target.w;if(w?.doc.cm&&e.target.isConnected)w.changed()}});
+function boxOf(k){const d=cm.getDoc(),h=cm.getLineHandle(Math.min(k.close,cm.lastLine())),get=()=>h.widgets?.find(w=>w.body);
+  const clear=()=>{const w=get();if(w){grown.unobserve(w.node);w.clear()}};
+  return{h,d,get,clear(){clear();h.ran=1e9},
+    add(t,cls=''){if(d.getLineNumber(h)==null||t instanceof Node&&t.querySelector('button'))return;
+      let w=get();if(!w){const body=el('div'),node=el('div',{className:'cout',contentEditable:'false'},el('button',{textContent:'×',title:'Remove this result',ariaLabel:'Remove this result',onclick:clear}),body);
+        w=d.addLineWidget(h,node,{noHScroll:true});w.body=body;w.n=0;node.w=w;grown.observe(node)}
+      if(t instanceof Element&&t.tagName=='CANVAS'){w.body.querySelector('.wait')?.remove();w.body.append(t);return}
+      w.body.querySelector('.wait')?.remove();
+      if(++w.n>400){if(w.n==401)w.body.append(el('div',{className:'note',textContent:'More lines are in the console.'}));return}
+      w.body.append(t instanceof Node?t.cloneNode(true):el('div',{className:cls,textContent:t}))}}}
+// Scrolls just far enough to show the result, but never past its chunk
+const reveal=b=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=b.get();if(!w||b.d!=cm.getDoc()||!w.node.isConnected)return;
+  const a=w.node.getBoundingClientRect(),c=cm.getScrollerElement().getBoundingClientRect(),by=Math.min(a.bottom-c.bottom+12,a.top-c.top-70);if(by>0)cm.scrollTo(null,cm.getScrollInfo().top+by)}));
+// Every run leaves a trace, also when the code prints nothing
+const finish=e=>{if(e&&!e.b.get())e.b.add('Done, no output.','note wait')};
+async function runChunks(ks,show){
+  const parts=ks.map(k=>({b:boxOf(k),code:chunkCode(k).replace(/\s+$/,'')})).filter(p=>p.code.trim());
+  for(const p of parts){const r=await call('.ide$check(code)',{code:p.code});if(r=='ok')continue;
+    const m=r=='more'?'The code is incomplete. A bracket or quote is not closed.':r.slice(3);p.b.clear();p.b.add('Syntax error, nothing was run: '+m.replace(/^<text>:/,'line '),'err');syntax(m);reveal(p.b);return}
+  if(parts.length)send(parts.map(p=>p.code).join('\n'),parts.flatMap(p=>{const e={b:p.b,clear:true,show};return p.code.split('\n').map(()=>e)}))}
 cm.on('change',laterChunks);
 function addChunk(){const p=cm.getCursor(),l=cm.getLine(p.line),blank=!l.trim();if(chunkAt(p.line))return;
   const at=blank?{line:p.line,ch:0}:{line:p.line,ch:l.length};cm.replaceRange((blank?'':'\n\n')+'```{r}\n\n```\n',at,blank?{line:p.line,ch:l.length}:at);cm.setCursor(p.line+(blank?1:3),0);cm.focus()}
@@ -559,7 +595,7 @@ function moveSec(i,g){const s=secs[i];if(!s||g>=i&&g<=s.next)return;
   drawSecs();$('slist').querySelector('.cur')?.scrollIntoView({block:'nearest'})}
 $('sUp').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,prevSib(i))};
 $('sDown').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,secs[secs[i].next].next)};
-$('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await runCode(md()?rChunks().filter(k=>k.open>=s.line&&k.open<s.end&&!chunkOff(k)).map(chunkCode).join('\n'):cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6}))},true)};
+$('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await(md()?runChunks(rChunks().filter(k=>k.open>=s.line&&k.open<s.end&&!chunkOff(k))):runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6})))},true)};
 $('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';const M=md(),H=M?'## New section':'# New section ----';if(M&&chunkAt(l))return;cm.replaceRange(gap+H+'\n'+(M?'\n':'')+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:M?3:2},{line:l,ch:M?14:13});cm.focus()};
 const secKey=()=>innerWidth>1300?'secs':'secsSmall';
 const showSecs=b=>{$('secs').hidden=!b;$('sTog').setAttribute('aria-pressed',b);drawSecs();cm.refresh()};
@@ -581,8 +617,8 @@ cm.on('change',laterSecs);cm.on('swapDoc',laterSecs);cm.on('cursorActivity',()=>
   addEventListener('keydown',e=>{if(e.key=='Escape'&&d){d=null;clear();e.preventDefault()}},true)}
 
 /* ---------- console output ---------- */
-const MAX=5000;let buf=[],raf=0;
-function print(text,cls=''){buf.push([text,cls]);if(buf.length>2*MAX)buf.splice(0,MAX);raf||=requestAnimationFrame(flush)}
+const MAX=5000;let buf=[],raf=0,dest=null,route=[];
+function print(text,cls=''){if(dest&&cls!='in')dest.b.add(text,cls);buf.push([text,cls]);if(buf.length>2*MAX)buf.splice(0,MAX);raf||=requestAnimationFrame(flush)}
 // Terminal output: colours are drawn, links and other control codes removed, \r and \b applied.
 const cube=n=>n<232?[36,6,1].map(q=>{const v=Math.floor((n-16)/q)%6;return v?55+40*v:0}):Array(3).fill(8+10*(n-232));
 function tidy(t){t=String(t).replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?/g,'').replace(/\x1b\[[0-9;?]*[A-Za-ln-z]/g,'').replace(/\x1b[^[]/g,'');
@@ -828,7 +864,7 @@ async function tidyverse(my){
   finally{if(my==gen){tidying=false;$('stop').lastChild.textContent='Stop';toEnd()}}
 }
 async function start(){
-  const my=++gen;ready=false;keepOk=false;rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
+  const my=++gen;ready=false;keepOk=false;dest=null;route=[];rawPrompt=null;queue=[];pend=[];setPrompt('> ');setBusy(true);status('load','Loading R…');
   try{
     await window.swReady;if(my!=gen)return;
     lib||=await import(WEBR_URL+'webr.mjs');
@@ -861,8 +897,8 @@ async function onPrompt(p){
   if(queue.length){feed(p);return}
   if(p=='> '){const g=gen;try{
     // Brings out text that did not end in a line break, such as cat("abc").
-    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;rawPrompt=null;setPrompt('> ');setBusy(false);laterKeep();sigs.clear()}
-  else{rawPrompt=p;setPrompt(p);setBusy(true)}
+    await webR.evalRVoid('if (sink.number() == 0) cat("\\x02\\n")',{captureStreams:false});await refresh()}catch(e){console.error(e)}if(g!=gen)return;finish(dest);if(dest?.show)reveal(dest.b);dest=null;rawPrompt=null;setPrompt('> ');setBusy(false);laterKeep();sigs.clear()}
+  else{rawPrompt=p;setPrompt(p);setBusy(true);if(phone.matches)view('con')}
   toEnd();if(refocus)con.focus()
 }
 /* ---------- keeping variables and files between sessions ---------- */
@@ -915,41 +951,47 @@ const envRow=el('div',{className:'row cap'},el('label',{className:'chk'},el('inp
   el('button',{textContent:'Remove all variables',onclick:()=>{if(ready&&!busy&&confirm('Remove all variables?'))send('rm(list = ls())')}}));
 
 let refocus=false;
-function feed(p){const l=queue.shift();print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
-function send(code){if(!ready||busy)return;if(phone.matches)view('con');queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
+function feed(p){const l=queue.shift();const was=dest;dest=route.shift()||null;if(was!=dest)finish(was);if(dest?.clear){dest.clear=false;dest.b.clear()}print((p??'> ')+l,'in');webR.writeConsole(l+'\n')}
+// to: for each line the chunk that shows its output, for scripts none
+function send(code,to=[]){if(!ready||busy)return;if(phone.matches&&!to.length)view('con');route=to;dest=null;queue=code.replace(/\s+$/,'').split('\n');if(!queue.join(''))return;failed=false;setBusy(true);toEnd();feed('> ')}
 // Commands entered while R is busy wait here, so fast typing and repeated Ctrl+Enter lose nothing.
 let ahead=[],lock=false;
-async function job(f,script=false){
-  if(!ready&&!busy)return;
-  if(busy||lock){if(ahead.length<200)ahead.push({f,script});tick();return}
+const drop=()=>{for(const a of ahead)a.box?.clear();ahead=[]};
+async function job(f,script=false,box){
+  if(!ready&&$('status').dataset.s=='error'){box?.clear();return}
+  if(!ready||busy||lock){if(ahead.length<200)ahead.push({f,script,box});else box?.clear();tick();return}
   lock=true;try{await f()}finally{lock=false;if(!busy)next()}}
-const next=()=>{if(ready&&!busy&&!lock&&ahead.length){const a=ahead.shift();job(a.f,a.script)}};
+const next=()=>{if(ready&&!busy&&!lock&&ahead.length){const a=ahead.shift();job(a.f,a.script,a.box)}};
 const setPrompt=p=>$('prompt').textContent=p.trimEnd();
 
 /* ---------- running code ---------- */
 const runLine=()=>job(async()=>{refocus=false;
   const sel=cm.getSelection();
-  if(sel.trim())return runCode(sel);
-  const c=cm.getCursor(),M=md(),k=M&&chunkAt(c.line);
-  if(M&&!k){const n=rChunks().find(k=>k.open>=c.line);if(n){cm.setCursor(n.open+1,0);cm.scrollIntoView(null,60)}return} // in the text: go to the next chunk
-  const off=k?k.open+1:0,r=await call('.ide$stmt(code,line)',{code:k?chunkCode(k):cm.getValue(),line:c.line-off+1});
-  if(r.startsWith('err'))return syntax(r.slice(3));
-  const nextChunk=()=>{const n=rChunks().find(q=>q.open>k.open);if(n)cm.setCursor(n.open+1,0);return!!n};
-  if(!r){if(k)nextChunk();return}
+  if(sel.trim()){const a=cm.getCursor('from').line,b=cm.getCursor('to').line,k=md()&&chunkAt(a);return k&&b<=k.close?runCode(sel.replace(/\n\s*(`{3,}|~{3,})\s*$/,''),{b:boxOf(k),clear:true,show:true}):runCode(sel)}
+  const c=cm.getCursor(),M=md();let k=M&&chunkAt(c.line),off=0,r='';
+  const stmt=()=>{off=k?k.open+1:0;return call('.ide$stmt(code,line)',{code:k?chunkCode(k):cm.getValue(),line:Math.max(1,cm.getCursor().line-off+1)})};
+  const nextChunk=l=>{const n=rChunks().find(q=>q.open>=l);if(n)cm.setCursor(n.open+1,0);return n};
+  if(k||!M)r=await stmt();
+  // In the text, or after the last statement of a chunk: go on with the next chunk
+  while(M&&!r){k=nextChunk(k?k.close:c.line);if(!k){sigNow=['There is no R code below the cursor.'];return drawAssist()}r=await stmt()}
+  if(!r)return;
+  if(r.startsWith('err')){if(k){const b=boxOf(k);b.clear();b.add('Syntax error, nothing was run: '+r.slice(3).replace(/^<text>:/,'line '),'err');reveal(b)}return syntax(r.slice(3))}
   const [a,b]=r.split(' ').map(x=>x-0+off);
-  send(cm.getRange({line:a-1,ch:0},{line:b-1,ch:1e6}));
+  // Line by line, the results of a chunk add up. Going back to an earlier line starts again.
+  const code=cm.getRange({line:a-1,ch:0},{line:b-1,ch:1e6});
+  if(k){const x=boxOf(k),e={b:x,clear:a-off<=(x.h.ran??1e9),show:true};send(code,code.replace(/\s+$/,'').split('\n').map(()=>e));x.h.ran=b-off}else send(code);
   let n=b;const end=k?k.close:cm.lineCount()-1;while(n<end&&/^\s*(#.*)?$/.test(cm.getLine(n)))n++;
-  if(k&&n>=k.close){nextChunk();return}
+  if(k&&n>=k.close){nextChunk(k.close);return}
   if(n<cm.lineCount())cm.setCursor(n,0);
 },true);
-async function runCode(code){const r=await call('.ide$check(code)',{code});if(r=='ok')send(code);else syntax(r=='more'?'The code is incomplete. A bracket or quote is not closed.':r.slice(3))}
+async function runCode(code,e){const r=await call('.ide$check(code)',{code});if(r=='ok')send(code,e&&code.replace(/\s+$/,'').split('\n').map(()=>e));else syntax(r=='more'?'The code is incomplete. A bracket or quote is not closed.':r.slice(3))}
 const syntax=m=>{print('Syntax error, nothing was run: '+m.replace(/^<text>:/,'line '),'err');toEnd()};
-const runAll=()=>job(async()=>{const t=md()?rChunks().filter(k=>!chunkOff(k)).map(chunkCode).join('\n'):cm.getValue();if(t.trim()){refocus=false;await runCode(t)}},true);
+const runAll=()=>job(async()=>{refocus=false;if(md())return runChunks(rChunks().filter(k=>!chunkOff(k)));const t=cm.getValue();if(t.trim())await runCode(t)},true);
 const install=n=>{if(ready&&!busy){view('con');send(`webr::install(c(${n.map(x=>JSON.stringify(x)).join(', ')}))`)}};
-function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];ahead=[];
+function stop(){if(!ready||!busy)return;if(tidying){tidying=false;status('busy','Skipping…');return}queue=[];drop();
   if(sab){webR.interrupt();return}
   if(confirm('This page cannot interrupt R, so stopping restarts the session. '+(keepOn()?'Variables and files return as they were before this run.':'Variables and files are lost.')+' Restart?'))restart(true)}
-async function restart(vars){const g=gen;if(!vars)try{await idb('readwrite',s=>s.delete('vars'))}catch{}if(g!=gen)return;if(!lib){saveS();return location.reload()}gen++;ahead=[];lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
+async function restart(vars){const g=gen;if(!vars)try{await idb('readwrite',s=>s.delete('vars'))}catch{}if(g!=gen)return;if(!lib){saveS();return location.reload()}gen++;drop();lock=false;tidying=false;$('stop').lastChild.textContent='Stop';try{webR?.close()}catch{}print('R session restarted','note');start()}
 $('run').onclick=()=>{runLine();tip('run')};$('runAll').onclick=runAll;$('stop').onclick=stop;
 $('restart').onclick=()=>{if(!ready||confirm('Restart R? All variables are removed'+(keepOn()?', files and scripts are kept.':', uploaded files too. Your scripts are kept.')))restart()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=(e.ctrlKey||e.metaKey&&apple)&&!e.altKey; // not the Windows key, not AltGr
@@ -1101,7 +1143,7 @@ function yaml(t){const o={};let up='';for(const l of t.split('\n')){const m=l.ma
 const yes=v=>/^(true|yes)$/i.test(v||'');
 function paintR(code){const m=CodeMirror.getMode({indentUnit:2},'rx'),s=CodeMirror.startState(m);
   return code.split('\n').map(l=>{const st=new CodeMirror.StringStream(l,2);let h='';if(!l&&m.blankLine)m.blankLine(s);while(!st.eol()){const k=m.token(st,s),x=st.current();st.start=st.pos;if(x)h+=k?`<span class="${k.replace(/\S+/g,'c-$&')}">${esc(x)}</span>`:esc(x)}return h}).join('\n')}
-const REPCSS='body{font:1rem/1.6 system-ui,sans-serif;color:#1c2127;background:#fff;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem;overflow-wrap:break-word}h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{margin-top:2.2rem;border-bottom:1px solid #d5d9df;padding-bottom:.25rem}h1,h2,h3{text-wrap:balance}.sub{color:#5d6773;margin:.1rem 0}header{margin-bottom:2rem}pre{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem;overflow:auto;font-size:.85rem;line-height:1.5}code{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}:not(pre)>code{background:#f0f2f4;border-radius:4px;padding:.1em .3em;font-size:.9em}pre.out{background:none;border-left:3px solid #d5d9df;border-radius:0}img{max-width:100%;height:auto}figure{margin:1.5rem 0}figcaption,.caption{color:#5d6773;font-size:.9rem;text-align:center}table{border-collapse:collapse;margin:1.25rem auto;font-variant-numeric:tabular-nums}th,td{padding:.35rem .75rem;border-bottom:1px solid #d5d9df}thead th{border-bottom:2px solid #5d6773}.scroll{overflow-x:auto}blockquote{margin-left:0;padding-left:1rem;border-left:4px solid #d5d9df;color:#5d6773}nav{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem}nav ul{margin:0;padding-left:1.2rem}nav a{color:#1c5fb0;text-decoration:none}.callout{border-left:4px solid #1c5fb0;background:#f3f7fc;border-radius:4px;padding:.5rem 1rem;margin:1.25rem 0}.callout-warning,.callout-caution,.callout-important{border-color:#a04a00;background:#fdf5ee}.callout-tip{border-color:#23713d;background:#f1f8f3}.callout>b:first-child{display:block}math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden}.c-keyword{color:#8a2f8f}.c-string{color:#23713d}.c-number,.c-atom{color:#a04a00}.c-comment{color:#65707b;font-style:italic}.c-builtin,.c-fcall{color:#1c5fb0}.c-argname{color:#7a5200}@media print{body{max-width:none;padding:0}pre,figure,img,table{break-inside:avoid}h2,h3{break-after:avoid}}';
+const REPCSS='body{font:1rem/1.6 system-ui,sans-serif;color:#1c2127;background:#fff;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem;overflow-wrap:break-word}h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{margin-top:2.2rem;border-bottom:1px solid #d5d9df;padding-bottom:.25rem}h1,h2,h3{text-wrap:balance}.sub{color:#5d6773;margin:.1rem 0}header{margin-bottom:2rem}pre{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem;overflow:auto;font-size:.85rem;line-height:1.5}code{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}:not(pre)>code{background:#f0f2f4;border-radius:4px;padding:.1em .3em;font-size:.9em}pre.out{background:none;border-left:3px solid #d5d9df;border-radius:0}img{max-width:100%;height:auto}figure{margin:1.5rem 0}figcaption,.caption{color:#5d6773;font-size:.9rem;text-align:center}table{border-collapse:collapse;margin:1.25rem auto;font-variant-numeric:tabular-nums}th,td{padding:.35rem .75rem;border-bottom:1px solid #d5d9df}thead th{border-bottom:2px solid #5d6773}.scroll{overflow-x:auto}blockquote{margin-left:0;padding-left:1rem;border-left:4px solid #d5d9df;color:#5d6773}nav{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem}nav ul{margin:0;padding-left:1.2rem}nav a{color:#1c5fb0;text-decoration:none}.callout{border-left:4px solid #1c5fb0;background:#f3f7fc;border-radius:4px;padding:.5rem 1rem;margin:1.25rem 0}.callout-warning,.callout-caution,.callout-important{border-color:#a04a00;background:#fdf5ee}.callout-tip{border-color:#23713d;background:#f1f8f3}.callout>b:first-child{display:block}math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden}.c-keyword{color:#8a2f8f}.c-string{color:#23713d}.c-number,.c-atom{color:#a04a00}.c-comment{color:#65707b;font-style:italic}.c-builtin,.c-fcall{color:#1c5fb0}.c-argname{color:#7a5200}@media print{body{max-width:none;padding:0}pre{white-space:pre-wrap}.scroll,pre,math{overflow:visible!important}figure,img,tr,.callout{break-inside:avoid}h2,h3{break-after:avoid}}';
 async function toHtml(text,name,wd){
   text=text.replace(/\r/g,'');const y=text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/),Y=y?yaml(y[1]):{};if(y)text=text.slice(y[0].length);
   await lib2(...LIBS.marked);const tex=/\$/.test(text);if(tex)await lib2(...LIBS.katex);
@@ -1115,7 +1157,8 @@ async function toHtml(text,name,wd){
     {name:'mi',level:'inline',start:s=>s.indexOf('$')<0?undefined:s.indexOf('$'),tokenizer(s){let m=s.match(/^\$\$([\s\S]+?)\$\$/);if(m)return{type:'mi',raw:m[0],text:m[1],d:true};m=s.match(/^\$(?!\s)((?:\\[\s\S]|[^\\$`])+?)(?<!\s)\$(?!\d)/);if(m)return{type:'mi',raw:m[0],text:m[1]}},renderer:t=>math(t.text,!!t.d)}],
     renderer:{code({text,lang}){return/^\{?\.?r\b/i.test(lang||'')?`<pre><code>${paintR(text)}</code></pre>\n`:`<pre${lang?'':' class="out"'}><code>${esc(text)}</code></pre>\n`}}});
   const D=new DOMParser().parseFromString(M.parse(text),'text/html'),B=D.body;
-  for(const s of B.querySelectorAll('script'))s.remove();
+  for(const s of B.querySelectorAll('script,iframe,object,embed,link,base,meta,animate,set'))s.remove();
+  for(const n of B.querySelectorAll('*'))for(const a of [...n.attributes])if(/^on|^srcdoc$/i.test(a.name)||/^(xlink:)?(href|src|action|formaction)$/i.test(a.name)&&/^\s*(javascript|vbscript):/i.test(a.value.replace(/[\0-\x1f]/g,'')))n.removeAttribute(a.name);
   const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',gif:'image/gif',webp:'image/webp'};
   for(const i of B.querySelectorAll('img')){const s=i.getAttribute('src')||'';if(!/^(data|https?):/.test(s))try{const f=decodeURIComponent(s),b=await webR.FS.readFile(f[0]=='/'?f:wd+'/'+f);
       i.src=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(new Blob([b],{type:mime[f.split('.').pop().toLowerCase()]||'image/png'}))})}catch{}
@@ -1126,15 +1169,22 @@ async function toHtml(text,name,wd){
   return`<!DOCTYPE html>\n<html lang="${esc(Y.lang||'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${REPCSS}</style></head><body><header><h1>${esc(title)}</h1>${[Y.subtitle,Y.author,date].filter(Boolean).map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</header>${nav}${B.innerHTML}</body></html>`}
 const LIBS={marked:['marked@18.4.4/lib/marked.umd.js','sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU'],katex:['katex@0.19.1/dist/katex.min.js','sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE']};
 let reportHtml='';
-const closeReport=()=>{$('rep').hidden=true;$('rep').querySelector('iframe').srcdoc=''};
+const closeReport=()=>{$('rep').hidden=true;$('printout').shadowRoot?.replaceChildren();$('rep').querySelector('iframe').srcdoc=''};
 const report=()=>job(async()=>{if(!md())return;const g=gen,name=S.list[S.cur].name,text=cm.getValue(),top=yaml(text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)/)?.[1]||'');
   const opts=Object.entries(top).map(([k,v])=>[k.match(/^execute\.(echo|eval|warning|message|error|include)$/)?.[1],v]).filter(([k,v])=>k&&/^(true|false)$/i.test(v)).map(([k,v])=>k+'='+v.toUpperCase());
   doing='Creating the report…';setBusy(true);
   try{const f=await call('.ide$knit(text,o)',{text,o:opts.length?opts:['cache=FALSE']}),t=new TextDecoder().decode(await webR.FS.readFile(f));if(g!=gen)return;
     reportHtml=await toHtml(t,name,await call('getwd()'));if(g!=gen)return;
-    $('rep').querySelector('b').textContent=name;$('rep').querySelector('iframe').srcdoc=reportHtml;$('rep').hidden=false;$('repClose').focus()}
+    $('rep').querySelector('b').textContent=name;$('rep').querySelector('iframe').srcdoc=reportHtml;$('rep').hidden=false;$('repClose').focus();toPrint()}
   catch(e){if(g!=gen)return;print('The report was not created: '+plain(String(e?.message||e)),'err');toEnd();if(phone.matches)view('con')}
   finally{if(g==gen){doing='Running…';failed=false;try{await refresh()}catch{}setBusy(false);laterKeep()}}},true);
+// PDF through the print dialog of the device: real text, sharp formulas, page breaks. The report sits in a shadow root, so its styles and those of the app stay apart.
+function toPrint(){const h=$('printout'),R=h.shadowRoot||h.attachShadow({mode:'open'}),D=new DOMParser().parseFromString(reportHtml,'text/html'),b=el('div',{className:'body'});b.append(...D.body.childNodes);
+  h.title='';h.dataset.t=D.title;R.replaceChildren(el('style',{textContent:REPCSS.replace(/(^|[{}])body\{/g,'$1.body{')}),b)}
+$('repPdf').onclick=()=>{const t=document.title;document.title=$('printout').dataset.t.replace(/[\\/:*?"<>|]/g,' ').trim()||'report';document.body.classList.add('printing');
+  const done=()=>{document.title=t;document.body.classList.remove('printing');removeEventListener('afterprint',done);removeEventListener('focus',late)},late=()=>setTimeout(done,1000);
+  addEventListener('afterprint',done);setTimeout(()=>addEventListener('focus',late),1500);
+  try{window.print()}catch(e){done();alert('This browser cannot print from here. Save the report as HTML, open it and print it to PDF.')}};
 $('report').onclick=report;$('repClose').onclick=closeReport;$('rep').onclick=e=>e.target==$('rep')&&closeReport();
 $('repSave').onclick=()=>download(new Blob([reportHtml],{type:'text/html'}),S.list[S.cur].name.replace(/\.\w+$/,'')+'.html');
 
@@ -1193,13 +1243,15 @@ const noPlot=$('plot').firstElementChild.cloneNode(true);
 let plots=[],pi=-1,replacing=false,rt;
 function onCanvas(d){
   if(d.event=='canvasNewPage'){const c=el('canvas',{width:0});c.setAttribute('role','img');c.ariaLabel='R plot';
-    if(replacing&&plots.length)plots[plots.length-1]=c;else{plots.push(c);if(plots.length>40)plots.shift();pi=plots.length-1;tool('plotT')}
+    if(replacing&&plots.length)plots[plots.length-1]=c;else{c.box=dest?.b;plots.push(c);if(plots.length>40)plots.shift();pi=plots.length-1;tool('plotT')}
     replacing=false;return}
   if(d.event!='canvasImage')return;
   const c=plots.at(-1),i=d.image;if(!c)return i.close();
   if(c.width!=i.width||c.height!=i.height){c.width=i.width;c.height=i.height}
   const x=c.getContext('2d');if(!c.dataset.on){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);c.dataset.on=1}
-  x.drawImage(i,0,0);i.close();drawPlot()}
+  x.drawImage(i,0,0);
+  if(c.box){let k=c.copy;if(!k){k=c.copy=el('canvas',{width:i.width,height:i.height});k.setAttribute('role','img');k.ariaLabel='R plot';k.style.width=i.width/2+'px';c.box.add(k)}const y=k.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,k.width,k.height);y.drawImage(c,0,0,k.width,k.height)}
+  i.close();drawPlot()}
 function drawPlot(){const c=plots[pi],p=$('plot');if(c?p.firstChild!=c:p.firstElementChild?.tagName=='CANVAS')p.replaceChildren(c||noPlot.cloneNode(true));
   $('pbar').hidden=!c;$('pn').textContent=plots.length?`${pi+1} / ${plots.length}`:'';$('prev').disabled=pi<1;$('next').disabled=pi>=plots.length-1}
 $('prev').onclick=()=>{pi--;drawPlot()};$('next').onclick=()=>{pi++;drawPlot()};

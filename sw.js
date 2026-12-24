@@ -8,7 +8,8 @@ const HOSTS=['webr.r-wasm.org','repo.r-wasm.org','cdn.jsdelivr.net'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(APP);await c.addAll(SHELL.map(u=>new Request(u,{cache:'no-cache'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!=APP&&k!=LIB)await caches.delete(k);
+  // Other apps on the same github.io address share this storage, so only own caches are removed.
+  for(const k of await caches.keys())if(/^(app|lib)-\d+$/.test(k)&&k!=APP&&k!=LIB)await caches.delete(k);
   await self.clients.claim()})()));
 
 // A copy with the headers for cross-origin isolation. The body is already decompressed here, so its old length is wrong.

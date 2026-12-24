@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>R IDE</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1145,6 +1146,11 @@ const yes=v=>/^(true|yes)$/i.test(v||'');
 function paintR(code){const m=CodeMirror.getMode({indentUnit:2},'rx'),s=CodeMirror.startState(m);
   return code.split('\n').map(l=>{const st=new CodeMirror.StringStream(l,2);let h='';if(!l&&m.blankLine)m.blankLine(s);while(!st.eol()){const k=m.token(st,s),x=st.current();st.start=st.pos;if(x)h+=k?`<span class="${k.replace(/\S+/g,'c-$&')}">${esc(x)}</span>`:esc(x)}return h}).join('\n')}
 const REPCSS='body{font:1rem/1.6 system-ui,sans-serif;color:#1c2127;background:#fff;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem;overflow-wrap:break-word}h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{margin-top:2.2rem;border-bottom:1px solid #d5d9df;padding-bottom:.25rem}h1,h2,h3{text-wrap:balance}.sub{color:#5d6773;margin:.1rem 0}header{margin-bottom:2rem}pre{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem;overflow:auto;font-size:.85rem;line-height:1.5}code{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}:not(pre)>code{background:#f0f2f4;border-radius:4px;padding:.1em .3em;font-size:.9em}pre.out{background:none;border-left:3px solid #d5d9df;border-radius:0}img{max-width:100%;height:auto}figure{margin:1.5rem 0}figcaption,.caption{color:#5d6773;font-size:.9rem;text-align:center}table{border-collapse:collapse;margin:1.25rem auto;font-variant-numeric:tabular-nums}th,td{padding:.35rem .75rem;border-bottom:1px solid #d5d9df}thead th{border-bottom:2px solid #5d6773}.scroll{overflow-x:auto}blockquote{margin-left:0;padding-left:1rem;border-left:4px solid #d5d9df;color:#5d6773}nav{background:#f5f6f8;border-radius:6px;padding:.75rem 1rem}nav ul{margin:0;padding-left:1.2rem}nav a{color:#1c5fb0;text-decoration:none}.callout{border-left:4px solid #1c5fb0;background:#f3f7fc;border-radius:4px;padding:.5rem 1rem;margin:1.25rem 0}.callout-warning,.callout-caution,.callout-important{border-color:#a04a00;background:#fdf5ee}.callout-tip{border-color:#23713d;background:#f1f8f3}.callout>b:first-child{display:block}math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden}.c-keyword{color:#8a2f8f}.c-string{color:#23713d}.c-number,.c-atom{color:#a04a00}.c-comment{color:#65707b;font-style:italic}.c-builtin,.c-fcall{color:#1c5fb0}.c-argname{color:#7a5200}@media print{body{max-width:none;padding:0}pre{white-space:pre-wrap}.scroll,pre,math{overflow:visible!important}figure,img,tr,.callout{break-inside:avoid}h2,h3{break-after:avoid}}';
+// Documents can contain HTML. Anything that could run is removed, before the report is shown and again before it is printed,
+// because writing HTML and reading it back can bring a hidden handler to life.
+function scrub(B){
+  for(const s of B.querySelectorAll('script,iframe,frame,object,embed,link,base,meta,form,noscript,template,animate,set'))s.localName=='form'?s.replaceWith(...s.childNodes):s.remove();
+  for(const n of B.querySelectorAll('*'))for(const a of [...n.attributes])if(/^on|^srcdoc$/i.test(a.name)||/^(xlink:)?(href|src|action|formaction)$/i.test(a.name)&&/^\s*(javascript|vbscript):/i.test(a.value.replace(/[\0-\x1f]/g,'')))n.removeAttribute(a.name)}
 async function toHtml(text,name,wd){
   text=text.replace(/\r/g,'');const y=text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/),Y=y?yaml(y[1]):{};if(y)text=text.slice(y[0].length);
   await lib2(...LIBS.marked);const tex=/\$/.test(text);if(tex)await lib2(...LIBS.katex);
@@ -1158,8 +1164,7 @@ async function toHtml(text,name,wd){
     {name:'mi',level:'inline',start:s=>s.indexOf('$')<0?undefined:s.indexOf('$'),tokenizer(s){let m=s.match(/^\$\$([\s\S]+?)\$\$/);if(m)return{type:'mi',raw:m[0],text:m[1],d:true};m=s.match(/^\$(?!\s)((?:\\[\s\S]|[^\\$`])+?)(?<!\s)\$(?!\d)/);if(m)return{type:'mi',raw:m[0],text:m[1]}},renderer:t=>math(t.text,!!t.d)}],
     renderer:{code({text,lang}){return/^\{?\.?r\b/i.test(lang||'')?`<pre><code>${paintR(text)}</code></pre>\n`:`<pre${lang?'':' class="out"'}><code>${esc(text)}</code></pre>\n`}}});
   const D=new DOMParser().parseFromString(M.parse(text),'text/html'),B=D.body;
-  for(const s of B.querySelectorAll('script,iframe,object,embed,link,base,meta,animate,set'))s.remove();
-  for(const n of B.querySelectorAll('*'))for(const a of [...n.attributes])if(/^on|^srcdoc$/i.test(a.name)||/^(xlink:)?(href|src|action|formaction)$/i.test(a.name)&&/^\s*(javascript|vbscript):/i.test(a.value.replace(/[\0-\x1f]/g,'')))n.removeAttribute(a.name);
+  scrub(B);
   const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',gif:'image/gif',webp:'image/webp'};
   for(const i of B.querySelectorAll('img')){const s=i.getAttribute('src')||'';if(!/^(data|https?):/.test(s))try{const f=decodeURIComponent(s),b=await webR.FS.readFile(f[0]=='/'?f:wd+'/'+f);
       i.src=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(new Blob([b],{type:mime[f.split('.').pop().toLowerCase()]||'image/png'}))})}catch{}
@@ -1181,7 +1186,7 @@ const report=()=>job(async()=>{if(!md())return;const g=gen,name=S.list[S.cur].na
   catch(e){if(g!=gen)return;print('The report was not created: '+plain(String(e?.message||e)),'err');toEnd();if(phone.matches)view('con')}
   finally{if(g==gen){doing='Running…';failed=false;try{await refresh()}catch{}setBusy(false);laterKeep()}}},true);
 // PDF through the print dialog of the device: real text, sharp formulas, page breaks. The report sits in a shadow root, so its styles and those of the app stay apart.
-async function toPrint(){const h=$('printout'),R=h.shadowRoot||h.attachShadow({mode:'open'}),D=new DOMParser().parseFromString(reportHtml,'text/html'),b=el('div',{className:'body'});b.append(...D.body.childNodes);
+async function toPrint(){const h=$('printout'),R=h.shadowRoot||h.attachShadow({mode:'open'}),D=new DOMParser().parseFromString(reportHtml,'text/html'),b=el('div',{className:'body'});scrub(D.body);b.append(...D.body.childNodes);
   document.title=D.title.replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()||'report';document.body.classList.add('printing');R.replaceChildren(el('style',{textContent:REPCSS.replace(/(^|[{}])body\{/g,'$1.body{')}),b)
   await Promise.all([...R.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})))}
 // Safari and Firefox report the end of printing before the pages are drawn. So the page stays ready for printing until the report is closed.

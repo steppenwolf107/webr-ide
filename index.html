@@ -318,7 +318,7 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
       <div class="sv wide" data-split="p"></div>
       <div class="body" id="env" hidden></div>
       <div class="body" id="files" hidden><div class="row"><button id="upload">Upload files</button><span class="empty" style="padding:0" id="wd"></span></div><div id="flist"></div></div>
-      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label class="chk"><input type="checkbox" id="tidyAuto">Load ggplot2, dplyr, tibble and tidyr when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
+      <div class="body" id="pkgs" hidden><form class="row" id="pform"><input id="pname" aria-label="Package names" placeholder="ggplot2, dplyr, lme4"><button class="pri">Install</button></form><div class="row"><label class="chk"><input type="checkbox" id="tidyAuto">Load ggplot2 and dplyr when R starts</label><button id="tidyNow">Load now</button></div><div id="plist"></div></div>
       <div class="body" id="data" hidden><div class="empty">Click a data frame under Environment, or run View(x)</div></div>
       <div class="body" id="helpT" hidden><form class="row" id="hform"><input id="hname" aria-label="Help topic" placeholder="lm"><button>Show help</button></form><div id="help"></div></div>
     </section>
@@ -721,7 +721,7 @@ e$complete <- function(line) {
   paste0(tok, e$FS, fun, "\x1d", paste(n, k, sep = e$FS, collapse = e$RS))
 }
 # Loaded at start. Change this list to load other packages.
-e$core <- c("ggplot2", "dplyr", "tibble", "tidyr")
+e$core <- c("ggplot2", "dplyr")
 e$tidyverse <- c("dplyr", "readr", "forcats", "stringr", "ggplot2", "tibble", "lubridate", "tidyr", "purrr")
 e$tidy_list <- function() {
   e$info <- suppressWarnings(utils::available.packages(contriburl = sprintf("%s/bin/emscripten/contrib/%s", sub("/$", "", getOption("webr_pkg_repos")[1]), sub("[.][^.]+$", "", as.character(getRversion())))))
@@ -862,7 +862,7 @@ async function tidyverse(my){
     for(let i=0;i<l.length;i++){if(my!=gen)return;if(!tidying){print('Packages skipped. Load them later with the button under Packages.','note');return}
       if(!l[i])continue;status('busy',`Loading packages ${i+1} / ${l.length}`);if(!await call('.ide$tidy_get(p)',{p:l[i]}))throw Error(l[i]+' could not be installed')}
     if(my!=gen)return;const v=await call('.ide$tidy_on()');print('Loaded: '+v+'.\nfilter() and lag() are now the dplyr versions, use stats::filter() and stats::lag() for the others.','note');
-  }catch(e){if(my==gen)print('ggplot2, dplyr, tibble and tidyr were not loaded: '+(e?.message||e)+'. R works without them, and you can try again under Packages.','err')}
+  }catch(e){if(my==gen)print('ggplot2 and dplyr were not loaded: '+(e?.message||e)+'. R works without them, and you can try again under Packages.','err')}
   finally{if(my==gen){tidying=false;$('stop').lastChild.textContent='Stop';toEnd()}}
 }
 async function start(){

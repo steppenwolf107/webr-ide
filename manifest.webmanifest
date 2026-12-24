@@ -1,11 +1,11 @@
 {
-  "id": "./",
+  "id": "/webr-ide/",
   "name": "R IDE",
   "short_name": "R IDE",
   "description": "An R IDE that runs in the browser through webR.",
   "lang": "en",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#eff1f3",
   "theme_color": "#1c5fb0",

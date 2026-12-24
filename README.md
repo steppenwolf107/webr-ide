@@ -48,6 +48,10 @@ On a Mac, Cmd works in place of Ctrl, except for Ctrl+Space and Ctrl+L.
 
 Commands entered while R is busy wait and run in order. A script stops at the first error, and a script with a syntax error is not started.
 
+## Switching apps
+
+Tap the logo at the top left to switch between Feder, Table Editor, Schematic Editor, Image Editor and R IDE. Your work is stored before the switch. The apps find each other as neighbouring folders on the same address, so the menu does not appear in a single downloaded file. The block between "App switcher start" and "App switcher end" in `index.html` is the same in all five apps.
+
 ## Hosting
 
 Any static web server with HTTPS works, including GitHub Pages. Interrupting R and `readline()` need the headers `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. The service worker adds them, so the server does not have to.

@@ -9,14 +9,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="R IDE">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231c5fb0'/%3E%3Cpath d='M196 366C250 366 262 170 316 170S382 366 436 366Z' fill='%238fc0fa'/%3E%3Cpath d='M92 166l92 90-92 90' fill='none' stroke='%23fff' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M196 366C250 366 262 170 316 170S382 366 436 366' fill='none' stroke='%23fff' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f7f9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" integrity="sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/dialog/dialog.css" integrity="sha384-md19vSE9P4AgqWc2VTrqi+l5aPSvW1m6Fojz+kEpMvFCgZfSY7TB8vcUp6o6ncKU" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/hint/show-hint.css" integrity="sha384-kRjsHewXHC/tDWR5ARIYrr4L9IxbrrwQK6SDeJhyeC1zxtq7P9RYvyBp/H8lah6U" crossorigin="anonymous">
 <style>
-/* Shared look of Feder, R IDE and Schematic Editor: same greys, font and corners, only the accent differs */
+/* Bar, tabs, tool row, greys and font are the same in Feder, Table Editor, Schematic Editor, Slide Editor, Image Editor and R IDE. Only the accent differs. */
 :root{color-scheme:light;--bg:#eff1f3;--pane:#fff;--bar:#f6f7f9;--line:#d8dce1;--ink:#1b2127;--dim:#5b6570;--acc:#1c5fb0;--acc-ink:#fff;--soft:#e3edf9;--err:#b3261e;--ok:#23713d;
  --warn:#a04a00;--sh:0 1px 2px #1c21270f;--c1:#b3261e;--c2:#23713d;--c3:#8a5a00;--c4:#1c5fb0;--c5:#8a2f8f;--c6:#0b6e78;--mono:"Cascadia Mono",ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",monospace;--x:54%;--y:46%;--p:56%;--xp:37%;--yp:36%}
 :root[data-theme=dark]{color-scheme:dark;--bg:#121518;--pane:#1a1e22;--bar:#21262b;--line:#343b42;--ink:#e5e9ed;--dim:#9aa5b0;--acc:#7db4f5;--acc-ink:#0d1b2b;--soft:#24344a;--err:#ff9088;--ok:#85d19c;--warn:#f0b27a;--sh:none;--c1:#ff9088;--c2:#85d19c;--c3:#e6c36a;--c4:#7db4f5;--c5:#d9a1e6;--c6:#73d0d8}
@@ -45,11 +45,21 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 button.flat{border-color:transparent;background:none}
-header{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;margin-bottom:0.5rem;flex-wrap:wrap;background:var(--pane);border-bottom:1px solid var(--line)}
-header button{display:inline-flex;align-items:center;gap:0.375rem}header button:not(#apps) svg{width:0.75rem;height:0.75rem;fill:currentColor;flex:none}
-header label{display:flex;align-items:center;gap:0.375rem;color:var(--dim)}header select{color:var(--ink);padding:0.25rem 0.375rem}
-#apps b{font-size:0.9375rem;margin:0 .125rem}
-header .sp{flex:1}
+:root{--paper:#f6f7f9;--hover:#eff1f3}:root[data-theme=dark]{--paper:#121518;--hover:#272d33}
+header{display:flex;align-items:center;gap:2px;height:calc(53px + env(safe-area-inset-top,0px));flex:none;padding:calc(4px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 4px calc(8px + env(safe-area-inset-left,0px));background-color:var(--paper);border-bottom:1px solid var(--line)}
+header .fa{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 13px;font-size:14px;margin-left:5px;flex:none}header .fa svg{width:20px;height:20px}header .fa.pri{font-weight:600}
+header svg,.rib svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#apps b{font-size:15px;font-weight:600;margin:0 .125rem}
+#rts{display:flex;align-self:flex-end;gap:2px;margin:0 auto -5px 2px;flex:0 1 auto;overflow-x:auto;scrollbar-width:none}
+#rts button{flex:none;height:41px;min-width:0;padding:0 15px;font-size:14px;font-weight:500;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;background:none;color:var(--dim)}
+#rts button[aria-selected=true]{background:var(--pane);color:var(--ink);border-color:var(--line);font-weight:600}#rts button:focus-visible{outline-offset:-3px}@media(hover:hover){#rts button:hover:not([aria-selected=true]){color:var(--ink);border-color:transparent}}
+.rib{display:flex;align-items:center;height:57px;flex:none;margin-bottom:.5rem;padding:3px 8px;background:var(--pane);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}body.fold .rib{display:none}body.fold header{margin-bottom:.5rem}
+.tg{display:flex;align-items:center;gap:1px;padding:0 7px;border-left:1px solid var(--line);flex:none}.tg:first-child{padding-left:0;border:0}.rib>.sp{flex:1}
+.rib>[data-p]{display:none}body[data-tab=start] .rib>[data-p=start],body[data-tab=insert] .rib>[data-p=insert],body[data-tab=view] .rib>[data-p=view]{display:flex}
+.rib .rb,.rib .rb[aria-pressed=true]:not(#mnav *){display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:56px;height:49px;padding:2px 7px;font-size:11px;line-height:1;border:0;background:none;border-radius:8px}
+.rib .rb svg{width:21px;height:21px}.rib .rb.pri{background:var(--acc);margin-right:3px}.rib .rb.pri svg,#runAll svg,#stop svg{fill:currentColor;stroke:none}
+.rib .rb[aria-pressed=true]:not(#mnav *){background:var(--soft);color:var(--acc)}@media(hover:hover){.rib .rb:hover:not(:disabled):not(.pri):not([aria-pressed=true]){background:var(--hover)}}
+.rib label{display:flex;align-items:center;gap:.375rem;color:var(--dim);margin:0 4px}.rib select{color:var(--ink);padding:0 1.7rem 0 .7rem;height:40px}.rib .zoom button{height:40px}
 #status{color:var(--dim);display:flex;align-items:center;gap:0.4375rem}
 #status{margin-right:0.375rem}#status::before{content:"";width:0.5625rem;height:0.5625rem;border-radius:50%;background:var(--warn)}
 #status[data-s=idle]::before{background:var(--ok)}#status[data-s=error]::before{background:var(--err)}
@@ -121,7 +131,7 @@ td button{padding:1px 0.4375rem}td:first-child>button{margin-left:-8px;color:var
 button{touch-action:manipulation}
 #keys{display:none}#mnav{display:none}
 /* Between a phone and a laptop: labels go, controls stay */
-@media(max-width:1300px){header label span{display:none}#secs{flex-basis:11rem}}
+@media(max-width:1300px){#secs{flex-basis:11rem}}
 /* 4K and other very wide windows: plot stays visible beside the other tabs */
 .wide{display:none}
 @media(min-width:2200px){
@@ -132,7 +142,6 @@ button{touch-action:manipulation}
 }
 /* Upright tablet: code, console and plot below each other at full width */
 @media(min-width:701px) and (max-width:1100px) and (orientation:portrait){
- header{gap:.35rem}#apps b{display:none}header button{padding-inline:.55rem}header select{width:5.4rem}
  main{flex-direction:column}#left{flex:0 0 var(--xp)}#pCon{flex:0 0 var(--yp)}
  main>.sv{cursor:row-resize}main>.sv::after{width:2.25rem;height:3px}
 }
@@ -140,7 +149,7 @@ button{touch-action:manipulation}
 @media(max-width:700px){
  #mnav{display:flex;gap:.25rem;padding:0 .5rem .5rem}#mnav button{flex:1;min-height:2.5rem}
  #mnav button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
- #apps b,.sv,.sh{display:none}main,.col{display:contents}
+ .sv,.sh{display:none}main,.col{display:contents}
  .pane{display:none;margin:0 .5rem .5rem;flex:1 1 0!important}
  body[data-m=code] #pCode,body[data-m=con] #pCon,body[data-m=more] #pMore{display:flex}
  #secs{flex-basis:46%}
@@ -148,7 +157,7 @@ button{touch-action:manipulation}
 /* Touch */
 @media(pointer:coarse){
  input,.CodeMirror{font-size:1rem}#pCon{font-size:.9375rem}#inp .CodeMirror{font-size:1rem}
- .bar{padding:2px .375rem}header{padding:.375rem .75rem}.tab{padding-inline:.7rem}
+ .bar{padding:2px .375rem}.tab{padding-inline:.7rem}
  main>.sv,.sh,.wide{flex-basis:1rem}
  .sv::before,.sh::before{content:"";position:absolute;inset:-.375rem;z-index:3}
  .grip{padding:.7rem .5rem;font-size:1rem}.CodeMirror-hint{padding:.5rem 1.1rem .5rem .6rem}.CodeMirror-hints{max-height:17em}
@@ -157,7 +166,7 @@ button{touch-action:manipulation}
  body.kb #keys{display:flex;gap:.3rem;padding:.3rem .5rem;overflow-x:auto;background:var(--bar);border-top:1px solid var(--line);flex:none}
  #keys button{flex:1 0 auto;min-width:2.75rem;font-family:var(--mono);font-variant-ligatures:none}
  body.kb #pMore,body.kb .sh{display:none}body.kb #pCon{flex:1}body.kb main{padding-bottom:.25rem}
- body.kb header,body.kb #mnav{display:none}
+ body.kb header,body.kb .rib,body.kb #mnav{display:none}body.kb main{padding-top:.5rem}
 }
 @media(pointer:coarse) and (max-width:1100px) and (orientation:portrait){
  body.kb main>.sv,body.kb[data-f=code] #right,body.kb[data-f=con] #left{display:none}body.kb #left{flex:1}
@@ -179,35 +188,30 @@ kbd{font:inherit;font-size:.8125rem;border:1px solid var(--line);border-radius:5
 #cheat h2{font-size:1rem;margin:0 0 .5rem}#cheat section{columns:20rem 2;column-gap:1.5rem;margin-bottom:.75rem}
 #cheat section button{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;border:0;background:none;text-align:left;break-inside:avoid;padding:.35rem .4rem;white-space:normal}
 #cheat section button:hover{background:var(--soft)}#cheat code{font-family:var(--mono);font-variant-ligatures:none;color:var(--acc)}
-@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){#status[data-s=idle]{font-size:0;gap:0}.zoom button{padding-inline:.5rem}.zoom button:nth-child(2){min-width:3.3rem}}
 .chk{display:flex;gap:.5rem;align-items:center;flex:1 1 14rem}.row .chk input[type=checkbox]{flex:none;width:1.15rem;min-height:0;height:1.15rem}
 /* One height for every control. Selects are drawn here because Safari ignores the height of its own. */
 :root{--h:2.1rem}
 button,select,.row input:not([type=checkbox]){height:var(--h);min-height:0;line-height:1.2}
 select{-webkit-appearance:none;appearance:none;border-radius:8px;text-overflow:ellipsis;background:var(--pane) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237b8794' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .65rem center/.65rem}
-header select{padding:0 1.7rem 0 .7rem}header button{justify-content:center}
-#keysHelp,.zoom button:not(#zVal),#new,#prev,#next{min-width:var(--h);padding-inline:0;justify-content:center}
+
+.zoom button:not(#zVal),#new,#prev,#next{min-width:var(--h);padding-inline:0;justify-content:center}
 #cheat section button{height:auto;min-height:var(--h)}td button,#out button{height:auto}
 @media(pointer:coarse){
  :root{--h:max(44px,2.75rem)}
  button{min-width:44px}#secs{flex-basis:max(14rem,224px)}
  button,select{font-size:.9375rem;border-radius:8px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
  button:active:not(:disabled),select:active{background-color:var(--soft);border-color:var(--acc)}button.pri:active:not(:disabled){background:var(--acc);opacity:.75}
- header{gap:.6rem;padding:.5rem .75rem}.bar{gap:.4rem}.row{gap:.6rem}#sbar{gap:.4rem}
+ .bar{gap:.4rem}.row{gap:.6rem}#sbar{gap:.4rem}
  .zoom button:first-child{border-radius:8px 0 0 8px}.zoom button:nth-child(2){border-radius:0}.zoom button:last-child{border-radius:0 8px 8px 0}
  td button,#slist li button,#tip button,#out button{min-height:44px}#tip button{min-width:44px}td{vertical-align:middle}
  #mnav button{min-height:var(--h)}.CodeMirror-hint{min-height:44px;align-items:center}
  .grip{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0}
  .row .chk input[type=checkbox]{width:1.5rem;height:1.5rem}.chk{min-height:44px}
 }
-@media(pointer:coarse) and (min-width:701px) and (max-width:1100px) and (orientation:portrait){
- header{gap:.4rem;padding-inline:.5rem}header button{padding-inline:.5rem}header select{width:5.6rem;padding:0 1.4rem 0 .5rem;background-position:right .45rem center}.zoom button:nth-child(2){min-width:3.2rem}
- header #apps{min-width:42px;padding:0;gap:2px}header{gap:.3rem}header select{width:4.6rem}
-}
 #out .in{padding-left:4ch;text-indent:-4ch}#con.nowrap #out{width:max-content;min-width:100%}#con.nowrap #out>div{white-space:pre}
 /* Finish */
 /* Sticky and opaque, so that iPadOS 26 and later do not blur the top of the Home Screen app */
-header{position:sticky;top:0;z-index:20}header svg.appsw-car{fill:none}
+header{position:sticky;top:0;z-index:20}
 #load{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}#load::after{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:var(--acc);animation:slide 1.2s ease-in-out .4s infinite backwards}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){#load::after{animation:none;width:100%}}
@@ -218,24 +222,11 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 .tab[aria-selected=true]{box-shadow:inset 0 -2px var(--acc)}
 .body,#slist,.CodeMirror-vscrollbar,.CodeMirror-hints{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #out .err{border-left:2px solid var(--err);padding-left:.5rem;margin-left:-.625rem}
-@media(max-width:700px),(max-width:1100px) and (orientation:portrait){#apps b{display:none}}
-/* Phone toolbar: run controls while R is idle, status and Stop while it works (.slow), the rest in the menu */
-#menuBtn{display:none}
-.compact header{flex-wrap:nowrap;gap:.5rem;padding:.375rem .5rem;margin-bottom:.375rem}
-.compact #apps b,.compact header>.sp,.compact header>#stop,.compact header>#status{display:none}
-.compact #run,.compact #runAll{flex:1 1 0;max-width:12rem}
-.compact header.slow #run,.compact header.slow #runAll{display:none}
-.compact header.slow #stop{display:inline-flex;flex:none;order:1}
-.compact header.slow #status{display:flex;flex:1;margin:0 0 0 .25rem;white-space:nowrap;overflow:hidden}.compact #status::before{flex:none}
-.compact #menuBtn{display:inline-flex;flex:none;width:var(--h);padding:0;margin-left:auto;order:2}.compact #menuBtn svg{width:1.125rem;height:1.125rem}
-#menuBtn[aria-expanded=true]{background:var(--soft);border-color:var(--acc)}
-#menu{position:absolute;right:.5rem;top:calc(100% + .25rem);z-index:20;width:min(21rem,calc(100% - 1rem));max-height:calc(var(--vh,100vh) - 5rem);overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0005}
-#menu>div{display:flex;gap:.5rem;padding:.625rem}#menu>div:not(:last-child){border-bottom:1px solid var(--line)}#menu>div:not(:has(>:not([hidden]))){display:none}
-#menu>div>button{flex:1 1 0}#menu button.flat:not([aria-pressed=true]){border-color:var(--line)}
-#menu>div:nth-child(3){flex-direction:column}#menu label{justify-content:space-between}#menu label span{display:inline;flex:none}#menu select{flex:0 1 12rem}
-#menu .zoom button{flex:1}
-#menu #keysHelp::after{content:"Shortcuts"}#menu #keysHelp span{display:none}
-.compact .tabs{scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}
+@media(max-width:1000px){#apps b{display:none}}@media(max-width:560px){header .fa span{display:none}header .fa{padding:0;margin-left:2px}#rts button{padding:0 11px}}
+/* Phone: the state of R comes first, and only while it is not simply ready */
+@media(max-width:700px){#status{order:-1;max-width:44vw;overflow:hidden}#status[data-s=idle]{display:none}.rib{margin-bottom:.375rem}.slow #run,.slow #runAll{display:none}}
+#status{white-space:nowrap;flex:none}#status::before{flex:none}
+@media(max-height:500px) and (pointer:coarse){.rib{height:50px}}
 @media(max-width:700px){
  #mnav{gap:0;margin:0 .5rem .375rem;padding:0;background:var(--pane);border:1px solid var(--line);border-radius:8px;overflow:hidden}
  #mnav button{border:0;border-radius:0;background:none;color:var(--dim)}#mnav button+button{border-left:1px solid var(--line)}
@@ -280,27 +271,25 @@ tbody tr:last-child td{border-bottom:0}@media(hover:hover){tbody tr:hover td{bac
 <body data-m="code">
 <header class="slow">
   <button class="appsw-btn" id="apps" type="button" data-apps aria-haspopup="menu" aria-expanded="false" aria-label="Switch app" title="Switch app"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1c5fb0"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366Z" fill="#8fc0fa"/><path d="M92 166l92 90-92 90" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 366C250 366 262 170 316 170S382 366 436 366" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg><b>R IDE</b><svg class="appsw-car" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 3.500L5 7l3.500-3.500"/></svg></button>
-  <button id="run" class="pri" disabled title="Run current statement or selection (Ctrl+Enter)"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Run line</button>
-  <button id="runAll" disabled title="Run the whole script (Ctrl+Shift+Enter)"><svg viewBox="0 0 12 12"><path d="M0 1l6 5-6 5zM6 1l6 5-6 5z"/></svg>Run all</button>
-  <button id="stop" disabled title="Stop (Esc)"><svg viewBox="0 0 12 12"><path d="M1 1h10v10H1z"/></svg>Stop</button>
-  <button id="restart" title="Start a fresh R session">Restart R</button>
-  <span id="status" role="status" data-s="load">Loading R…</span>
-  <span class="sp"></span>
-  <button id="keysHelp" title="Keyboard shortcuts (or hold Ctrl)" aria-label="Keyboard shortcuts"><span>?</span></button>
-  <span class="zoom" role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" title="Reset zoom"></button><button id="zIn" aria-label="Zoom in">+</button></span>
-  <label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label>
-  <label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-  <button id="menuBtn" aria-label="More" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 12 12"><circle cx="6" cy="1.6" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="6" cy="10.4" r="1.3"/></svg></button>
+  <div id="rts" role="tablist" aria-label="Tools"><button role="tab" data-tab="start">Start</button><button role="tab" data-tab="insert">Insert</button><button role="tab" data-tab="view">View</button></div>
+  <button id="open" class="fa" aria-label="Open" title="Open"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 16V4.500h5l2 2.500h8V16z"/></svg><span>Open</span></button><button id="save" class="fa pri" aria-label="Save" title="Download as .R (Ctrl+S)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.500v10M6 9l4 4 4-4M3 16.500h14"/></svg><span>Save</span></button>
   <div id="load" aria-hidden="true"></div>
-  <div id="menu" role="group" aria-label="More" hidden><div></div><div></div><div></div><div></div></div>
 </header>
+<div class="rib" id="rib" role="toolbar" aria-label="Tools">
+  <div class="tg"><button id="run" class="rb pri" disabled title="Run current statement or selection (Ctrl+Enter)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l11 7-11 7z"/></svg><span>Run line</span></button><button id="runAll" class="rb" disabled title="Run the whole script (Ctrl+Shift+Enter)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4l8 6-8 6zM10 4l8 6-8 6z"/></svg><span>Run all</span></button><button id="stop" class="rb" disabled title="Stop (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v12H4z"/></svg><span>Stop</span></button></div>
+  <div class="tg" data-p="start"><button class="rb" id="restart" title="Start a fresh R session"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 11-2-4.500M14.500 2v4h-4"/></svg><span>Restart R</span></button><button class="rb" data-to="clear" title="Clear the console (Ctrl+L)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 5.500h13M8 5V3h4v2M5 5.500l1 12h8l1-12"/></svg><span>Clear</span></button><button class="rb" data-find title="Find in the script (Ctrl+F)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17.500 17.500"/></svg><span>Find</span></button></div>
+  <div class="tg" data-p="start" id="docT" hidden><button class="rb" id="report" title="Run the document and show it as a report" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500h7l3 3v12H5zM8 9h4M8 12h4"/></svg><span>Report</span></button><button class="rb" id="slides" title="Run the document and show it as a presentation" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 4h15v10h-15zM10 14v3M7 17h6"/></svg><span>Slides</span></button></div>
+  <div class="tg" data-p="insert"><button class="rb" data-to="new" title="New script or document"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500h6.500L15 6v11.500H5zM10 8.500v5M7.500 11h5"/></svg><span>New file</span></button><button class="rb" data-to="sAdd" title="Insert a section at the cursor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h8M3 15h8M15 10v6M12 13h6"/></svg><span>Section</span></button><button class="rb" id="addSlide" title="Insert a slide, R chunk, picture or source" aria-haspopup="menu" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.500h14v13H3zM10 7v6M7 10h6"/></svg><span>Elements</span></button></div>
+  <div class="tg" data-p="view"><button class="rb" id="sTog" aria-pressed="false" title="Show or hide the section list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.500h14v13H3zM8 3.500v13"/></svg><span>Sections</span></button><button class="rb" id="wrap" aria-pressed="true" title="Wrap long lines in the script and the console"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h11a3 3 0 010 6h-4M12 13.500L9.500 16l2.500 2.500M3 15h3"/></svg><span>Wrap</span></button><button class="rb" id="keysHelp" title="Keyboard shortcuts (or hold Ctrl)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 5.500h15v9h-15zM5.500 8.500h.1M8.500 8.500h.1M11.500 8.500h.1M14.500 8.500h.1M6.500 11.500h7"/></svg><span>Shortcuts</span></button></div>
+  <div class="tg" data-p="view"><span class="zoom" role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zVal" title="Reset zoom"></button><button id="zIn" aria-label="Zoom in">+</button></span></div>
+  <div class="tg" data-p="view"><label><span>Code colours</span><select id="scheme" aria-label="Code colours" title="Code colours"><option value="standard">Standard</option><option value="classic">Classic blue</option><option value="rainbow">Rainbow brackets</option><option value="solarized">Solarized</option><option value="vivid">Vivid</option><option value="safe">Colour-blind safe</option><option value="plain">Plain</option></select></label><label><span>Appearance</span><select id="theme" aria-label="Appearance" title="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+  <span class="sp"></span><span id="status" role="status" data-s="load">Loading R…</span>
+</div>
 <nav id="mnav"><button data-v="code">Code</button><button data-v="con">Console</button><button data-v="more">Plot and data</button></nav>
 <main>
   <div class="col" id="left">
     <section class="pane" id="pCode" aria-label="Code">
-      <div class="bar"><button class="flat" id="sTog" aria-pressed="false" title="Show or hide the section list">Sections</button><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script or document" aria-label="New script or document" aria-haspopup="true" aria-expanded="false">+</button><span class="sp"></span>
-        <button class="flat" id="report" title="Run the document and show it as a report" hidden>Report</button><button class="flat" id="slides" title="Run the document and show it as a presentation" hidden>Slides</button><button class="flat" id="addSlide" title="Insert a slide, R chunk, picture or source" aria-haspopup="menu" hidden>Insert</button>
-        <button class="flat" id="wrap" aria-pressed="true" title="Wrap long lines in the script and the console">Wrap</button><button class="flat" id="open">Open</button><button class="flat" id="save" title="Download as .R (Ctrl+S)">Save</button></div>
+      <div class="bar"><div class="tabs" id="scripts" role="tablist"></div><button class="flat" id="new" title="New script or document" aria-label="New script or document" aria-haspopup="true" aria-expanded="false">+</button><span class="sp"></span></div>
       <div id="work"><div id="secs" hidden><ul id="slist" aria-label="Sections"></ul>
         <div id="sbar"><button id="sUp" title="Move section up" aria-label="Move section up">↑</button><button id="sDown" title="Move section down" aria-label="Move section down">↓</button><button id="sRun" title="Run this section">Run</button><button id="sAdd" title="Insert a section at the cursor">Add</button></div></div>
         <div id="editor"></div><div id="tip" role="status" hidden></div><div id="assist" hidden></div></div>
@@ -844,17 +833,10 @@ window.swReady=(async()=>{try{
   if(!sw.controller)return;
   sessionStorage.setItem(K,1);location.reload();await new Promise(()=>{});
 }catch(e){console.warn('No service worker:',e)}})();
-// Phone: one row of run controls, everything else in the menu. Runs before the libraries load, so the layout does not jump.
-{const g=i=>document.getElementById(i),q=matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)'),m=g('menu'),b=g('menuBtn'),lab=i=>g(i).parentNode,
-  groups=[[g('report'),g('slides'),g('addSlide')],[g('open'),g('save'),g('wrap')],[document.querySelector('.zoom'),lab('scheme'),lab('theme')],[g('restart'),g('keysHelp')]],
-  home=new Map(groups.flat().map(n=>{const c=document.createComment('');n.before(c);return[n,c]})),
-  open=on=>{m.hidden=!on;b.setAttribute('aria-expanded',on)},
-  lay=()=>{document.body.classList.toggle('compact',q.matches);open(false);groups.forEach((l,i)=>l.forEach(n=>q.matches?m.children[i].append(n):home.get(n).after(n)))};
- lay();q.addEventListener('change',lay);
- b.onclick=()=>open(m.hidden);
- m.addEventListener('click',e=>{if(e.target.closest('#open,#save,#restart,#keysHelp,#report,#slides,#addSlide'))open(false)});
- addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))open(false)},true);
- addEventListener('keydown',e=>{if(e.key=='Escape'&&!m.hidden){e.preventDefault();e.stopImmediatePropagation();open(false);b.focus()}},true)}
+// Tabs over the tools, as in the other apps. A second click on the open tab hides the tools. Runs before the libraries load.
+{const g=i=>document.getElementById(i),B=document.body,t=g('rts'),show=k=>{B.dataset.tab=k;g('rib').scrollLeft=0;for(const b of t.children)b.setAttribute('aria-selected',b.dataset.tab==k&&!B.classList.contains('fold'))};
+ for(const b of t.children){b.title='Click again to hide or show the tools';b.onclick=()=>{B.classList.toggle('fold',b.dataset.tab==B.dataset.tab&&!B.classList.contains('fold'));show(b.dataset.tab);dispatchEvent(new Event('resize'))}}
+ show('start');g('rib').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)g(b.dataset.to).click()})}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js" integrity="sha384-YbR2n4zUtdAz2YuqQsJFpjrgTl5SPEm0NG+y8/y3R63tAWTA3O7TOyIWyYYcqUqU" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/r/r.js" integrity="sha384-7qo8ux8UCvkArfgLZW2nORbAfdvv341VLCBVsZJ/ceB2C+WoqSGonnNN9VfuNi54" crossorigin="anonymous"></script>
@@ -869,7 +851,7 @@ window.swReady=(async()=>{try{
 <script>
 // Without the editor library nothing below can run. Say so instead of loading forever.
 if(typeof CodeMirror=='undefined'||!CodeMirror.showHint){const s=document.getElementById('status'),b=document.createElement('button');s.dataset.s='error';s.textContent=navigator.onLine?'The editor could not be loaded.':'No connection. The first start needs the internet.';
-  b.textContent='Try again';b.onclick=()=>location.reload();s.after(b);document.getElementById('load').hidden=true;throw Error('CodeMirror is missing')}
+  b.textContent='Try again';b.onclick=()=>location.reload();b.style.marginLeft='8px';s.after(b);document.getElementById('load').hidden=true;throw Error('CodeMirror is missing')}
 </script>
 <script>
 if(self.CodeMirror?.showHint){
@@ -889,7 +871,7 @@ const FS='\x1f',RS='\x1e';
 
 /* ---------- theme, layout ---------- */
 const sysDark=matchMedia('(prefers-color-scheme:dark)');
-const setTheme=()=>{const v=$('theme').value;document.documentElement.dataset.theme=v=='system'?(sysDark.matches?'dark':'light'):v;document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme=='dark'?'#1a1e22':'#ffffff'};
+const setTheme=()=>{const v=$('theme').value;document.documentElement.dataset.theme=v=='system'?(sysDark.matches?'dark':'light'):v;document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme=='dark'?'#121518':'#f6f7f9'};
 $('theme').value=store.get('appearance','system');if(!$('theme').value)$('theme').value='system';setTheme();
 sysDark.addEventListener('change',setTheme);
 $('theme').onchange=()=>{setTheme();store.set('appearance',$('theme').value)};
@@ -1042,7 +1024,7 @@ function addChunk(){const p=cm.getCursor(),l=cm.getLine(p.line),blank=!l.trim();
 $('chunk').onclick=addChunk;
 let saveT;cm.on('change',()=>{clearTimeout(saveT);saveT=setTimeout(saveS,400)});addEventListener('pagehide',saveS);
 function show(i){S.cur=Math.max(0,Math.min(i,S.list.length-1));cm.swapDoc(doc(S.list[S.cur]));tabs();saveS();cm.focus()}
-function tabs(){const m=isMd(S.list[S.cur].name);for(const b of['report','slides','addSlide'])$(b).hidden=!m;laterChunks();requestAnimationFrame(()=>{const t=$('scripts').querySelector('[aria-selected=true]');if(t)$('scripts').scrollLeft=t.offsetLeft-$('scripts').offsetLeft-8});$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('button',{className:'tab',textContent:s.name,title:'Double-click to rename',onclick:()=>i!=S.cur&&show(i),ondblclick:()=>{const n=prompt('Script name',s.name);if(n?.trim()){s.name=n.trim();if(i==S.cur)cm.setOption('mode',modeOf(s.name));else docs.has(s)&&(saveS(),docs.delete(s));tabs();saveS()}}});b.setAttribute('role','tab');b.setAttribute('aria-selected',i==S.cur);
+function tabs(){const m=isMd(S.list[S.cur].name);for(const b of['report','slides','addSlide','docT'])$(b).hidden=!m;laterChunks();requestAnimationFrame(()=>{const t=$('scripts').querySelector('[aria-selected=true]');if(t)$('scripts').scrollLeft=t.offsetLeft-$('scripts').offsetLeft-8});$('scripts').replaceChildren(...S.list.map((s,i)=>{const b=el('button',{className:'tab',textContent:s.name,title:'Double-click to rename',onclick:()=>i!=S.cur&&show(i),ondblclick:()=>{const n=prompt('Script name',s.name);if(n?.trim()){s.name=n.trim();if(i==S.cur)cm.setOption('mode',modeOf(s.name));else docs.has(s)&&(saveS(),docs.delete(s));tabs();saveS()}}});b.setAttribute('role','tab');b.setAttribute('aria-selected',i==S.cur);
   return i==S.cur&&S.list.length>1?el('span',{},b,el('button',{className:'flat',textContent:'×',title:'Close script',ariaLabel:'Close '+s.name,onclick:()=>{if(cm.getValue().trim()&&!confirm(`Close "${s.name}"? Its text is removed from this browser.`))return;docs.delete(s);S.list.splice(i,1);show(i-1)}})):b}))}
 function addScript(name,code){S.list.push({name,code});show(S.list.length-1);view('code')}
 const QMD=`---
@@ -1111,11 +1093,11 @@ const putSlide=t=>{const n=cm.lineCount();let l=cm.getCursor().line,fence=false,
 const setDeckTheme=t=>{const v=cm.getValue(),s=Slides.setHead(v,'theme',t),a=Slides.head(v).end,b=Slides.head(s).end;cm.replaceRange(s.slice(0,b),{line:0,ch:0},cm.posFromIndex(a))};
 {const a=$('slm').querySelector('.lay'),b=$('slm').querySelector('.thm'),mk=(l,f)=>el('button',{type:'button',textContent:l,onclick:()=>{slideMenu(false);f()}});$('slm').querySelector('.ins').addEventListener('click',()=>slideMenu(false));for(const[l,t]of LAY)a.append(mk(l,()=>putSlide(t)));for(const[l,t]of[['Light','default'],['Dark','dark'],['Serif','serif'],['Black, for pictures','black']])b.append(mk(l,()=>setDeckTheme(t)))}
 $('addSlide').onclick=()=>slideMenu($('slm').hidden);
-addEventListener('pointerdown',e=>{if(!$('slm').hidden&&!$('slm').contains(e.target)&&e.target!=$('addSlide'))slideMenu(false)},true);
-const newMenu=on=>{$('newm').hidden=!on;$('new').setAttribute('aria-expanded',on);if(!on)return;const r=$('new').getBoundingClientRect(),m=$('newm');m.style.top=r.bottom+4+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'};
-$('new').onclick=()=>newMenu($('newm').hidden);
+addEventListener('pointerdown',e=>{if(!$('slm').hidden&&!$('slm').contains(e.target)&&!e.target.closest('#addSlide'))slideMenu(false)},true);
+const newMenu=on=>{$('newm').hidden=!on;$('new').setAttribute('aria-expanded',on);if(!on)return;const q=document.querySelector('[data-to=new]'),r=(q.offsetWidth?q:$('new')).getBoundingClientRect(),m=$('newm');m.style.top=r.bottom+4+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'};
+$('new').onclick=()=>newMenu($('newm').hidden);document.querySelector('[data-find]').onclick=()=>{cm.focus();cm.execCommand('find')};
 {const add=(a,b,t)=>()=>{newMenu(false);let n=1;while(S.list.some(s=>s.name==a+n+b))n++;addScript(a+n+b,t)},[x,y,z]=$('newm').children;x.onclick=add('script','.R','');y.onclick=add('report','.qmd',QMD);z.onclick=add('slides','.qmd',DECK)}
-addEventListener('pointerdown',e=>{if(!$('newm').hidden&&!$('newm').contains(e.target)&&e.target!=$('new'))newMenu(false)},true);
+addEventListener('pointerdown',e=>{if(!$('newm').hidden&&!$('newm').contains(e.target)&&!e.target.closest('#new,[data-to=new]'))newMenu(false)},true);
 addEventListener('keydown',e=>{if(e.key!='Escape')return;if(!$('slm').hidden){slideMenu(false);e.preventDefault();e.stopImmediatePropagation()}else if(!$('newm').hidden){newMenu(false);e.preventDefault();e.stopImmediatePropagation()}else if(!$('rep').hidden){closeReport();e.preventDefault();e.stopImmediatePropagation()}else if(!$('refs').hidden){$('refs').hidden=true;e.preventDefault();e.stopImmediatePropagation()}},true);
 $('open').onclick=()=>$('fOpen').click();
 $('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)addScript(f.name,decode(await f.arrayBuffer()).text)};

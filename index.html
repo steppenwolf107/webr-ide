@@ -819,7 +819,7 @@ const inner=d=>d.slides.map(s=>s.html).join('\n');
 // One HTML file with everything in it
 const page=(d,o={})=>`<!DOCTYPE html>
 <html lang="${d.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(d.title)}</title>
-<style>${o.fonts||''}${o.math||''}</style><style>html,body{margin:0;height:100%;background:#000}@media screen{body{overflow:hidden}}${CSS}${PLAY}
+<style>${o.math?'/* Formulas: KaTeX, Copyright (c) 2013-2020 Khan Academy and other contributors, MIT licence. Fonts: SIL Open Font License 1.1. https://katex.org */\n':''}${o.fonts||''}${o.math||''}</style><style>html,body{margin:0;height:100%;background:#000}@media screen{body{overflow:hidden}}${CSS}${PLAY}
 @media print{@page{size:1280px 720px;margin:0}html,body{height:auto;background:none}.deck.play{overflow:visible;height:auto;background:none}.play .s{position:relative;visibility:visible;opacity:1;transform:none!important;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.play .s [data-f].off{opacity:1}.ui,.zoomed,.blank{display:none!important}}</style>${vars(d)}</head>
 <body><div class="${d.cls}">
 ${inner(d)}
@@ -1808,7 +1808,7 @@ const SHORT=[['Write',[['Pipe','%>%',K('Ctrl','Shift','M'),()=>{const c=active()
  ['tidyverse, inserted at the cursor',[['Keep rows','filter()','',ins('filter()')],['Pick columns','select()','',ins('select()')],['Add columns','mutate()','',ins('mutate()')],['Summary per group','.by','',ins('summarise(mean = mean(x), .by = group)')],['Wide to long','pivot_longer()','',ins('pivot_longer(cols = everything())')],['Plot','ggplot()','',ins('ggplot(data, aes(x, y)) +\n  geom_point()')]]]];
 function cheat(on){$('cheat').hidden=!on;if(!on||$('cheat').firstChild.childElementCount)return;
   $('cheat').firstChild.append(...SHORT.flatMap(([h,rows])=>[el('h2',{textContent:h}),el('section',{},...rows.map(([t,code,k,f])=>el('button',{onclick:()=>{cheat(false);f()}},el('span',{},t+' ',el('code',{textContent:code})),k?el('kbd',{textContent:k}):'')))]))}
-$('keysHelp').onclick=()=>cheat(true);$('cheat').onclick=e=>e.target==$('cheat')&&cheat(false);
+$('keysHelp').onclick=()=>{cheat(true);if(!$('lic'))$('cheat').firstChild.append(el('a',{id:'lic',href:'licences.txt',target:'_blank',rel:'noopener',textContent:'Licences and privacy',style:'display:block;margin-top:1rem;color:inherit'}))};$('cheat').onclick=e=>e.target==$('cheat')&&cheat(false);
 // Holding Ctrl (or Cmd on a Mac) alone shows the list until the key is released. iPadOS has its own list on Cmd.
 {let t,held=false;const off=()=>{clearTimeout(t);if(held){held=false;cheat(false)}};
   addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('cheat').hidden){e.preventDefault();e.stopPropagation();cheat(false);return}

@@ -65,3 +65,7 @@ To host webR yourself, change `WEBR_URL` in `index.html` and `HOSTS` in `sw.js`.
 - Everything is stored in this browser only. Clearing the browser data removes it, so save important scripts and files.
 - Only packages built for webR can be installed. Packages that compile code at run time, such as `rstan` and `brms`, do not work.
 - R is slower than on the desktop and has less memory.
+
+## Licences and privacy
+
+Which services the app contacts and the licences of the software it loads are listed in `licences.txt`.

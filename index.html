@@ -1127,8 +1127,8 @@ function moveSec(i,g){const s=secs[i];if(!s||g>=i&&g<=s.next)return;
   const off=cm.getCursor().line-s.line,ch=cm.getCursor().ch,inside=off>=0&&off<s.end-s.line,at=up?a:a+B.length+sa.length;
   cm.operation(()=>{cm.replaceRange([...B,...sa,...A,...sb].join('\n'),{line:a,ch:0},{line:z-1,ch:cm.getLine(z-1).length},'+move');cm.setCursor(at+(inside?off:0),inside?ch:0)});
   drawSecs();$('slist').querySelector('.cur')?.scrollIntoView({block:'nearest'})}
-$('sUp').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,prevSib(i))};
-$('sDown').onclick=()=>{secs=readSecs();const i=curSec();moveSec(i,secs[secs[i].next].next)};
+$('sUp').onclick=()=>{secs=readSecs();const i=curSec(),k=i<0?-1:prevSib(i);if(k>=0)moveSec(i,k)};
+$('sDown').onclick=()=>{secs=readSecs();const i=curSec(),s=secs[i],n=s&&secs[s.next];if(n&&n.level==s.level)moveSec(i,n.next)};
 $('sRun').onclick=()=>{secs=readSecs();const s=secs[curSec()];if(s)job(async()=>{refocus=false;await(md()?runChunks(rChunks().filter(k=>k.open>=s.line&&k.open<s.end&&!chunkOff(k))):runCode(cm.getRange({line:s.line,ch:0},{line:s.end-1,ch:1e6})))},true)};
 $('sAdd').onclick=()=>{let l=cm.getCursor().line;const gap=l>0&&cm.getLine(l-1).trim()?'\n':'';const M=md(),H=M?'## New section':'# New section ----';if(M&&chunkAt(l))return;cm.replaceRange(gap+H+'\n'+(M?'\n':'')+(cm.getLine(l).trim()?'\n':''),{line:l,ch:0});if(gap)l++;cm.setSelection({line:l,ch:M?3:2},{line:l,ch:M?14:13});cm.focus()};
 const secKey=()=>innerWidth>1300?'secs':'secsSmall';

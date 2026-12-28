@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q8PqAtADNbTcy4p7b23giAZvRLAyB6gtGwkdFJsl5ms=' 'sha256-8Ae2Ev+bmmBS6MA4brglBIlgty/rvsOsR+ofjnUOms8=' 'sha256-/+Bc/hEASU5ZUTDx4A4wsn1PQTqb06/3TgkBhX5hc3Y=' 'sha256-bVlhDBs/hwadxG6D+kSbI3d2EWK0aCBQ7+7xJwssN/0=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk=' 'unsafe-eval' https://webr.r-wasm.org/v0.6.1/ https://cdn.jsdelivr.net/npm/codemirror@5.65.21/ https://cdn.jsdelivr.net/npm/marked@18.4.4/ https://cdn.jsdelivr.net/npm/katex@0.19.1/; script-src-attr 'none'; style-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/codemirror@5.65.21/; img-src 'self' data: blob: https:; font-src data: blob:; connect-src 'self' data: blob: https: wss:; manifest-src 'self'; worker-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>R IDE</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1682,7 +1683,7 @@ const REPCSS='body{font:1rem/1.6 system-ui,sans-serif;color:#1c2127;background:#
 // because writing HTML and reading it back can bring a hidden handler to life.
 function scrub(B){
   for(const s of B.querySelectorAll('script,iframe,frame,object,embed,link,base,meta,form,noscript,template,animate,set'))s.localName=='form'?s.replaceWith(...s.childNodes):s.remove();
-  for(const n of B.querySelectorAll('*'))for(const a of [...n.attributes])if(/^on|^srcdoc$/i.test(a.name)||/^(xlink:)?(href|src|action|formaction)$/i.test(a.name)&&/^\s*(javascript|vbscript):/i.test(a.value.replace(/[\0-\x1f]/g,'')))n.removeAttribute(a.name)}
+  for(const n of B.querySelectorAll('*'))for(const a of [...n.attributes])if(/^on|^srcdoc$|^srcset$/i.test(a.name)||/^(xlink:)?(href|src|action|formaction)$/i.test(a.name)&&/^\s*(javascript|vbscript):|^\s*data:(?!image\/)/i.test(a.value.replace(/[\0-\x1f]/g,'')))n.removeAttribute(a.name)}
 async function toHtml(text,name,wd){
   text=text.replace(/\r/g,'');const y=text.match(/^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/),Y=y?yaml(y[1]):{};if(y)text=text.slice(y[0].length);
   await lib2(...LIBS.marked);const tex=/\$/.test(text);if(tex)await lib2(...LIBS.katex);
@@ -1704,7 +1705,7 @@ async function toHtml(text,name,wd){
   for(const t of B.querySelectorAll('table')){const d=D.createElement('div');d.className='scroll';t.replaceWith(d);d.append(t)}
   let nav='';if(yes(Y.toc)||Object.entries(Y).some(([k,v])=>/\.toc$/.test(k)&&yes(v))||/^\s+toc:\s*(true|yes)/im.test(y?.[1]||'')){nav='<nav><ul>'+[...B.querySelectorAll('h1,h2,h3')].map((h,i)=>{h.id='s'+i;return`<li style="margin-left:${(h.tagName[1]-1)*.8}rem"><a href="#s${i}">${esc(h.textContent)}</a></li>`}).join('')+'</ul></nav>'}
   const date=/^(today|now)$/.test(Y.date||'')?new Date().toLocaleDateString(Y.lang||undefined,{dateStyle:'long'}):Y.date,title=Y.title||name.replace(/\.\w+$/,'');
-  return`<!DOCTYPE html>\n<html lang="${esc(Y.lang||'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${REPCSS}</style></head><body><header><h1>${esc(title)}</h1>${[Y.subtitle,Y.author,date].filter(Boolean).map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</header>${nav}${B.innerHTML}</body></html>`}
+  return`<!DOCTYPE html>\n<html lang="${esc(Y.lang||'en')}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https:; font-src data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${REPCSS}</style></head><body><header><h1>${esc(title)}</h1>${[Y.subtitle,Y.author,date].filter(Boolean).map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</header>${nav}${B.innerHTML}</body></html>`}
 const LIBS={marked:['marked@18.4.4/lib/marked.umd.js','sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU'],katex:['katex@0.19.1/dist/katex.min.js','sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE']};
 let reportHtml='';
 const appTitle=document.title;
